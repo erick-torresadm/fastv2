@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FastProxy - Portal do Cliente</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-primary: #09090b;
+            --bg-secondary: rgba(24,24,27,0.5);
+            --bg-card: rgba(24,24,27,0.95);
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255,255,255,0.6);
+            --text-muted: rgba(255,255,255,0.4);
+            --border-color: rgba(255,255,255,0.08);
+            --border-hover: rgba(255,255,255,0.15);
+        }
+        html.light {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f4f4f5;
+            --bg-card: #ffffff;
+            --text-primary: #18181b;
+            --text-secondary: #52525b;
+            --text-muted: #71717a;
+            --border-color: #e4e4e7;
+            --border-hover: #d4d4d8;
+        }
+        * { -webkit-font-smoothing: antialiased; margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: var(--bg-primary); color: var(--text-primary); font-family: 'Inter', system-ui, sans-serif; min-height: 100vh; transition: background 0.3s, color 0.3s; }
+        .card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; }
+        .input-field { background: var(--bg-secondary); border: 1px solid var(--border-color); transition: all 0.3s; color: var(--text-primary); }
+        .input-field:focus { border-color: #22c55e; outline: none; box-shadow: 0 0 0 3px rgba(34,197,94,0.1); }
+        .btn-primary { background: linear-gradient(135deg, #22c55e, #16a34a); transition: all 0.3s; color: #000; font-weight: 700; }
+        .btn-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(34,197,94,0.3); }
+        .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+        .btn-secondary { background: var(--bg-secondary); border: 1px solid var(--border-color); transition: all 0.3s; color: var(--text-primary); }
+        .btn-secondary:hover { background: var(--border-hover); }
+        .proxy-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; transition: all 0.3s; }
+        .proxy-card:hover { border-color: rgba(34,197,94,0.4); }
+        .spinner { animation: spin 1s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        nav { background: var(--bg-card); border-bottom: 1px solid var(--border-color); }
+        .text-muted { color: var(--text-muted); }
+        .text-secondary { color: var(--text-secondary); }
+        .bg-secondary { background-color: var(--bg-secondary); }
+        code { color: #22c55e; background: var(--bg-secondary); padding: 2px 6px; border-radius: 4px; }
+        label { color: var(--text-secondary); }
+        select.input-field {
+            appearance: none; -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23666'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+            background-repeat: no-repeat; background-position: right 0.75rem center; background-size: 1.5em 1.5em; padding-right: 2.5rem;
+        }
+        select.input-field option { background-color: #1a1a1a; color: #fff; }
+        .theme-toggle { position: relative; width: 48px; height: 24px; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 12px; cursor: pointer; transition: all 0.3s; }
+        .theme-toggle::before { content: '☀️'; position: absolute; left: 6px; top: 50%; transform: translateY(-50%); font-size: 10px; }
+        .theme-toggle::after  { content: '🌙'; position: absolute; right: 6px; top: 50%; transform: translateY(-50%); font-size: 10px; }
+        html.light .theme-toggle::before { content: '☀️'; right: 6px; left: auto; }
+        html.light .theme-toggle::after  { content: '🌙'; left: 6px; right: auto; }
+
+        #welcome-banner {
+            background: linear-gradient(135deg, rgba(34,197,94,0.15), rgba(22,163,74,0.08));
+            border: 1px solid rgba(34,197,94,0.35); border-radius: 14px; padding: 14px 18px;
+            display: flex; align-items: center; gap: 12px; animation: slideDown 0.4s ease both;
+        }
+        @keyframes slideDown { from { opacity:0; transform: translateY(-12px); } to { opacity:1; transform: translateY(0); } }
+
+        /* ── Swap price badge ── */
+        .swap-price-badge {
+            display: inline-flex; align-items: center; gap: 4px;
+            font-size: 0.7rem; font-weight: 700; padding: 2px 7px;
+            border-radius: 20px; background: rgba(34,197,94,0.15); color: #4ade80;
+            border: 1px solid rgba(34,197,94,0.2);
+        }
+
+        /* ── Plans Modal ── */
+        .plan-type-card-portal {
+            border: 2px solid var(--border-color); border-radius: 14px; padding: 14px;
+            cursor: pointer; transition: all 0.2s; background: var(--bg-secondary);
+        }
+        .plan-type-card-portal:hover { border-color: rgba(34,197,94,0.5); }
+        .plan-type-card-portal.selected { border-color: #22c55e; background: rgba(34,197,94,0.08); }
+        .period-btn-portal {
+            flex: 1; padding: 10px 6px; border-radius: 12px;
+            border: 2px solid var(--border-color); text-align: center; cursor: pointer;
+            transition: all 0.2s; background: transparent; color: var(--text-primary);
+        }
+        .period-btn-portal:hover { border-color: rgba(34,197,94,0.5); }
+        .period-btn-portal.selected { border-color: #22c55e; background: rgba(34,197,94,0.1); }
+
+        /* ── History item ── */
+        .history-item {
+            padding: 12px 0; border-bottom: 1px solid var(--border-color);
+            display: flex; justify-content: space-between; align-items: center; gap: 12px;
+        }
+        .history-item:last-child { border-bottom: none; }
+        .status-badge {
+            font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 20px;
+            text-transform: uppercase; letter-spacing: 0.05em;
+        }
+        .status-active    { background: rgba(34,197,94,0.15); color: #4ade80; border: 1px solid rgba(34,197,94,0.2); }
+        .status-cancelled { background: rgba(239,68,68,0.12); color: #f87171; border: 1px solid rgba(239,68,68,0.2); }
+        .status-expired   { background: rgba(245,158,11,0.12); color: #fbbf24; border: 1px solid rgba(245,158,11,0.2); }
+
+        /* ── Modal backdrop ── */
+        .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(6px); z-index: 9000; display: flex; align-items: center; justify-content: center; padding: 16px; }
+        .modal-box { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 20px; width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto; }
+
+        /* ── Toast ── */
+        .toast { animation: toastIn 0.3s ease-out; }
+        @keyframes toastIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+        /* ── WhatsApp FAB ── */
+        #wa-fab {
+            position: fixed; bottom: 24px; right: 24px; z-index: 8000;
+            width: 52px; height: 52px; border-radius: 50%; background: #25d366;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 4px 20px rgba(37,211,102,0.4); cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s; text-decoration: none;
+            font-size: 1.5rem; border: none;
+        }
+        #wa-fab:hover { transform: scale(1.1); box-shadow: 0 8px 28px rgba(37,211,102,0.5); }
+    </style>
+</head>
+<body>
+<!-- Nav -->
+<nav class="fixed top-0 w-full z-50 backdrop-blur-xl">
+    <div class="max-w-4xl mx-auto px-6 py-4 flex justify-between items-center">
+        <a href="/" class="flex items-center gap-3">
+            <img id="portal-logo" src="https://i.ibb.co/SwQ6ksRy/LOGO-FAST-PROXY.png" alt="FastProxy" class="h-9">
+        </a>
+        <div class="flex items-center gap-4">
+            <button id="theme-toggle-btn" class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme"></button>
+            <div id="nav-user" class="hidden items-center gap-4">
+                <span id="nav-email" class="text-sm opacity-60 hidden sm:block"></span>
+                <button onclick="logout()" class="text-sm opacity-60 hover:opacity-100 transition flex items-center gap-1">
+                    <i class="fas fa-sign-out-alt text-xs"></i> Sair
+                </button>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Toast -->
+<div id="toast-container" class="fixed top-20 right-6 z-50 space-y-2"></div>
+
+<!-- WhatsApp FAB -->
+<a id="wa-fab" href="https://wa.me/5511930070320?text=Olá! Preciso de suporte no FastProxy" target="_blank" rel="noopener" title="Suporte via WhatsApp">
+    <i class="fab fa-whatsapp text-white"></i>
+</a>
+
+<main class="pt-24 pb-16 px-4 sm:px-6">
+<div class="max-w-4xl mx-auto">
+
+<!-- ═══════════════════ LOGIN SECTION ═══════════════════ -->
+<div id="login-section" class="max-w-md mx-auto mt-12">
+    <div class="text-center mb-8">
+        <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center mx-auto mb-4">
+            <i class="fas fa-user text-white text-3xl"></i>
+        </div>
+        <h1 class="text-3xl font-bold bg-gradient-to-r from-green-400 to-emerald-500 bg-clip-text text-transparent">Portal do Cliente</h1>
+        <p class="text-secondary mt-2">Acesse sua conta para gerenciar seus proxies</p>
+    </div>
+
+    <div class="card p-8">
+        <!-- Tabs -->
+        <div class="flex mb-6 border-b" style="border-color: var(--border-color)">
+            <button onclick="showTab('login')" id="tab-login" class="flex-1 pb-3 text-center font-medium text-green-400 border-b-2 border-green-400">Entrar</button>
+            <button onclick="showTab('register')" id="tab-register" class="flex-1 pb-3 text-center font-medium text-secondary border-b-2 border-transparent hover:text-white transition">Cadastrar</button>
+            <button onclick="showTab('forgot')" id="tab-forgot" class="flex-1 pb-3 text-center font-medium text-secondary border-b-2 border-transparent hover:text-white transition text-sm">Recuperar</button>
+        </div>
+
+        <!-- Login form -->
+        <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+            <div>
+                <label class="block text-sm mb-2">Email</label>
+                <input type="email" id="login-email" required class="input-field w-full rounded-xl px-4 py-3" placeholder="seu@email.com" autocomplete="email">
+            </div>
+            <div class="relative">
+                <label class="block text-sm mb-2">Senha</label>
+                <input type="password" id="login-password" required class="input-field w-full rounded-xl px-4 py-3 pr-12" placeholder="Digite sua senha" autocomplete="current-password">
+                <button type="button" onclick="togglePassword('login-password')" class="absolute right-3 bottom-3 opacity-50 hover:opacity-100">
+                    <i class="fas fa-eye text-sm"></i>
+                </button>
+            </div>
+            <div id="login-error" class="text-red-400 text-sm hidden bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2"></div>
+            <button type="submit" id="login-btn" class="btn-primary w-full py-3 rounded-xl">
+                <span id="login-btn-txt">Entrar</span>
+                <i id="login-spin" class="fas fa-circle-notch spinner hidden ml-2"></i>
+            </button>
+        </form>
+
+        <!-- Register form -->
+        <form id="register-form" class="space-y-4 hidden" onsubmit="handleRegister(event)">
+            <div>
+                <label class="block text-sm mb-2">Email</label>
+                <input type="email" id="reg-email" required class="input-field w-full rounded-xl px-4 py-3" placeholder="seu@email.com">
+            </div>
+            <div class="relative">
+                <label class="block text-sm mb-2">Senha</label>
+                <input type="password" id="reg-password" required minlength="6" class="input-field w-full rounded-xl px-4 py-3 pr-12" placeholder="Mínimo 6 caracteres">
+            </div>
+            <div class="relative">
+                <label class="block text-sm mb-2">Confirmar Senha</label>
+                <input type="password" id="reg-password-confirm" required minlength="6" class="input-field w-full rounded-xl px-4 py-3" placeholder="Repita a senha">
+            </div>
+            <div>
+                <label class="block text-sm mb-2">WhatsApp (opcional)</label>
+                <input type="tel" id="reg-whatsapp" class="input-field w-full rounded-xl px-4 py-3" placeholder="(11) 99999-9999">
+            </div>
+            <div id="register-error" class="text-red-400 text-sm hidden bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2"></div>
+            <button type="submit" class="btn-primary w-full py-3 rounded-xl">Criar Conta</button>
+        </form>
+
+        <!-- Forgot password form -->
+        <form id="forgot-form" class="space-y-4 hidden" onsubmit="handleForgotPassword(event)">
+            <p class="text-sm text-secondary">Informe seu email cadastrado e enviaremos um link para criar uma nova senha.</p>
+            <div>
+                <label class="block text-sm mb-2">Email</label>
+                <input type="email" id="forgot-email" required class="input-field w-full rounded-xl px-4 py-3" placeholder="seu@email.com">
+            </div>
+            <div id="forgot-message" class="hidden rounded-lg px-3 py-2 text-sm"></div>
+            <button type="submit" id="forgot-btn" class="btn-primary w-full py-3 rounded-xl">
+                <span id="forgot-btn-txt">Enviar link de recuperação</span>
+                <i id="forgot-spin" class="fas fa-circle-notch spinner hidden ml-2"></i>
+            </button>
+        </form>
+
+        <!-- Reset password form (shown when ?reset_token= in URL) -->
+        <form id="reset-form" class="space-y-4 hidden" onsubmit="handleResetPassword(event)">
+            <p class="text-sm text-secondary">Crie sua nova senha abaixo.</p>
+            <div>
+                <label class="block text-sm mb-2">Nova Senha</label>
+                <input type="password" id="reset-password" required minlength="6" class="input-field w-full rounded-xl px-4 py-3" placeholder="Mínimo 6 caracteres">
+            </div>
+            <div>
+                <label class="block text-sm mb-2">Confirmar Nova Senha</label>
+                <input type="password" id="reset-password-confirm" required minlength="6" class="input-field w-full rounded-xl px-4 py-3" placeholder="Repita a senha">
+            </div>
+            <div id="reset-message" class="hidden rounded-lg px-3 py-2 text-sm"></div>
+            <button type="submit" id="reset-btn" class="btn-primary w-full py-3 rounded-xl">
+                <span>Salvar nova senha</span>
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- ═══════════════════ DASHBOARD SECTION ═══════════════════ -->
+<div id="dashboard-section" class="hidden">
+
+    <!-- Payment welcome banner -->
+    <div id="welcome-banner" class="mb-6 hidden">
+        <div class="w-10 h-10 rounded-full bg-green-500 flex items-center justify-center flex-shrink-0">
+            <i class="fas fa-check text-white text-sm"></i>
+        </div>
+        <div class="flex-1">
+            <p class="font-semibold text-green-400 text-sm" id="welcome-title">Pagamento confirmado!</p>
+            <p class="text-xs mt-0.5 text-secondary" id="welcome-subtitle">Seus proxies estão prontos.</p>
+        </div>
+        <button onclick="document.getElementById('welcome-banner').classList.add('hidden')" class="opacity-40 hover:opacity-80 transition" style="background:none; border:none; cursor:pointer; color:var(--text-primary); font-size:1.2rem;">×</button>
+    </div>
+
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-8">
+        <div>
+            <h1 class="text-2xl font-bold">Bem-vindo, <span id="user-name" class="text-green-400"></span>!</h1>
+            <p class="text-secondary text-sm mt-1" id="subscription-info"></p>
+        </div>
+        <button onclick="refreshProxies()" class="btn-secondary px-3 py-2 rounded-xl text-sm flex items-center gap-2">
+            <i class="fas fa-sync-alt text-xs"></i> Atualizar
+        </button>
+    </div>
+
+    <!-- Expiration Alert -->
+    <div id="expiration-alert" class="hidden card p-4 mb-5 border-yellow-500/40" style="background:rgba(245,158,11,0.06)">
+        <div class="flex items-center gap-3">
+            <i class="fas fa-exclamation-triangle text-yellow-400 text-lg flex-shrink-0"></i>
+            <div class="flex-1">
+                <p class="font-semibold text-yellow-400 text-sm">Assinatura próxima do vencimento!</p>
+                <p class="text-xs text-secondary mt-0.5">Use o cupom de <span id="discount-percent">50%</span> para renovar com desconto.</p>
+            </div>
+            <button onclick="openPlansModal()" class="btn-primary px-3 py-1.5 rounded-lg text-xs flex-shrink-0">Renovar</button>
+        </div>
+    </div>
+
+    <!-- Discount Banner -->
+    <div id="discount-banner" class="hidden card p-4 mb-5 border-green-500/40" style="background:rgba(34,197,94,0.06)">
+        <div class="flex items-center gap-3">
+            <i class="fas fa-tag text-green-400 text-lg flex-shrink-0"></i>
+            <div>
+                <p class="font-semibold text-green-400 text-sm">Cupom de desconto disponível!</p>
+                <p class="text-xs text-secondary mt-0.5" id="discount-details"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Proxies Card -->
+    <div class="card p-6 mb-5">
+        <div class="flex justify-between items-center mb-5">
+            <h2 class="text-lg font-bold flex items-center gap-2">
+                <i class="fas fa-network-wired text-green-400"></i> Seus Proxies
+            </h2>
+        </div>
+        <div id="proxies-list" class="space-y-3"></div>
+    </div>
+
+    <!-- Actions row -->
+    <div class="grid md:grid-cols-2 gap-4">
+
+        <!-- Add / Subscribe -->
+        <div class="card p-6">
+            <h3 class="font-bold mb-1 flex items-center gap-2">
+                <i class="fas fa-plus-circle text-green-400"></i>
+                <span id="action-title">Adicionar Proxies</span>
+            </h3>
+            <p class="text-sm text-secondary mb-4" id="action-desc">Expanda sua quantidade ou assine um plano.</p>
+            <button onclick="openPlansModal()" id="open-plans-btn" class="btn-primary w-full py-3 rounded-xl font-semibold flex items-center justify-center gap-2">
+                <i class="fas fa-shopping-cart"></i>
+                <span id="open-plans-label">Ver Planos e Preços</span>
+            </button>
+        </div>
+
+        <!-- Subscription Info -->
+        <div class="card p-6">
+            <h3 class="font-bold mb-4 flex items-center gap-2">
+                <i class="fas fa-calendar-alt text-green-400"></i>
+                Minha Assinatura
+            </h3>
+            <div id="subscription-details" class="text-sm space-y-1.5"></div>
+
+            <div id="points-info" class="mt-4 p-3 rounded-xl hidden" style="background:rgba(34,197,94,0.08); border:1px solid rgba(34,197,94,0.2)">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-green-400 font-semibold text-sm">⭐ Pontos de fidelidade</p>
+                        <p class="text-xs text-secondary"><span id="points-available">0</span> pontos disponíveis</p>
+                    </div>
+                    <button onclick="redeemPoints()" class="btn-primary px-3 py-1 rounded-lg text-xs">Resgatar</button>
+                </div>
+            </div>
+
+            <!-- History toggle -->
+            <div class="mt-4 pt-4" style="border-top:1px solid var(--border-color)">
+                <button onclick="toggleHistory()" id="history-toggle-btn" class="text-green-400 hover:text-green-300 text-sm flex items-center gap-2 transition">
+                    <i class="fas fa-receipt"></i> Ver histórico de transações
+                </button>
+                <div id="history-panel" class="hidden mt-4">
+                    <div id="history-loading" class="text-center py-6 text-secondary text-sm hidden">
+                        <i class="fas fa-circle-notch spinner text-green-400 text-xl mb-2 block"></i>
+                        Carregando histórico...
+                    </div>
+                    <div id="history-content"></div>
+                </div>
+            </div>
+
+            <!-- Support link -->
+            <div class="mt-3">
+                <a href="https://wa.me/5511930070320?text=Olá! Preciso de suporte no FastProxy" target="_blank" class="text-sm flex items-center gap-2 transition" style="color: var(--text-muted);">
+                    <i class="fab fa-whatsapp text-green-500"></i>
+                    <span class="hover:underline">Suporte: +55 11 93007-0320</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+</div>
+</main>
+
+<!-- ════════════════════════════════════════════════
+     REPLACE PROXY MODAL
+════════════════════════════════════════════════ -->
+<div id="replace-modal" class="modal-backdrop hidden">
+    <div class="modal-box p-6 max-w-md w-full">
+        <div class="flex justify-between items-center mb-5">
+            <h3 class="text-lg font-bold flex items-center gap-2"><i class="fas fa-sync-alt text-green-400"></i> Trocar IP do Proxy</h3>
+            <button onclick="closeReplaceModal()" class="opacity-50 hover:opacity-100 transition text-xl" style="background:none;border:none;cursor:pointer;color:var(--text-primary)">×</button>
+        </div>
+
+        <!-- Price info box -->
+        <div id="replace-info" class="mb-4 p-4 rounded-xl text-sm" style="background:rgba(34,197,94,0.07); border:1px solid rgba(34,197,94,0.2)">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-green-400 font-bold text-lg" id="replace-price-display">Calculando...</p>
+                    <p class="text-secondary text-xs mt-0.5" id="replace-price-reason">Baseado nos dias de uso</p>
+                </div>
+                <div class="text-right">
+                    <div class="text-xs text-secondary">Novo IP gerado</div>
+                    <div class="text-xs text-secondary">imediatamente</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Free swap with points -->
+        <div id="replace-points" class="mb-4 p-3 rounded-xl hidden" style="background:rgba(34,197,94,0.08); border:1px solid rgba(34,197,94,0.2)">
+            <p class="text-sm font-semibold text-green-400 mb-2">
+                <i class="fas fa-star mr-1"></i>
+                Você tem <span id="replace-points-avail">0</span> pontos — troque grátis!
+            </p>
+            <button onclick="swapWithPoints()" class="btn-primary w-full py-2 rounded-lg text-sm">
+                <i class="fas fa-gift mr-1"></i> Trocar GRÁTIS com pontos
+            </button>
+        </div>
+
+        <div class="space-y-3">
+            <div>
+                <label class="block text-sm mb-2">Motivo (opcional)</label>
+                <select id="replace-reason" class="input-field w-full rounded-xl px-3 py-2.5 text-sm">
+                    <option value="nao funciona">Não está funcionando</option>
+                    <option value="bloqueado">IP bloqueado</option>
+                    <option value="lento">Conexão lenta</option>
+                    <option value="outro">Outro motivo</option>
+                </select>
+            </div>
+            <div id="replace-error" class="text-red-400 text-sm hidden bg-red-500/10 rounded-lg px-3 py-2"></div>
+            <button onclick="openCheckoutSwap()" id="swap-pay-btn" class="btn-primary w-full py-3 rounded-xl font-semibold flex items-center justify-center gap-2">
+                <i class="fas fa-credit-card"></i> Pagar e Trocar IP
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ════════════════════════════════════════════════
+     PLANS MODAL (buy more / subscribe now)
+════════════════════════════════════════════════ -->
+<div id="plans-modal" class="modal-backdrop hidden">
+    <div class="modal-box p-6">
+        <div class="flex justify-between items-center mb-5">
+            <h3 class="text-lg font-bold flex items-center gap-2">
+                <i class="fas fa-box text-green-400"></i> Escolher Plano
+            </h3>
+            <button onclick="closePlansModal()" class="opacity-50 hover:opacity-100 transition text-xl" style="background:none;border:none;cursor:pointer;color:var(--text-primary)">×</button>
+        </div>
+
+        <!-- Type selector -->
+        <div class="mb-5">
+            <label class="block text-xs font-bold uppercase tracking-wider text-secondary mb-3">Tipo de Proxy</label>
+            <div class="grid grid-cols-2 gap-2.5">
+                <div class="plan-type-card-portal selected" id="pm-card-ipv6" onclick="selectPMType('ipv6')">
+                    <div class="text-xl mb-1">🌐</div>
+                    <div class="font-bold text-sm" style="color:var(--text-primary)">IPv6</div>
+                    <div class="text-xs font-semibold text-green-400">R$29,90/mês</div>
+                    <div class="text-xs mt-1" style="color:var(--text-muted)">📦 Estoque</div>
+                </div>
+                <div class="plan-type-card-portal" id="pm-card-ipv4" onclick="selectPMType('ipv4')">
+                    <div class="text-xl mb-1">🖥️</div>
+                    <div class="font-bold text-sm" style="color:var(--text-primary)">IPv4</div>
+                    <div class="text-xs font-semibold text-green-400">R$39,90/mês</div>
+                    <div class="text-xs mt-1" style="color:var(--text-muted)">⚡ API Auto</div>
+                </div>
+                <div class="plan-type-card-portal" id="pm-card-isp" onclick="selectPMType('isp')">
+                    <div class="text-xl mb-1">🏢</div>
+                    <div class="font-bold text-sm" style="color:var(--text-primary)">ISP</div>
+                    <div class="text-xs font-semibold text-green-400">R$49,90/mês</div>
+                    <div class="text-xs mt-1" style="color:var(--text-muted)">⚡ API Auto</div>
+                </div>
+                <div class="plan-type-card-portal" id="pm-card-mobile" style="opacity:0.4; cursor:not-allowed; pointer-events:none;">
+                    <div class="text-xl mb-1">📱</div>
+                    <div class="font-bold text-sm" style="color:var(--text-primary)">Mobile 4G/5G</div>
+                    <div class="text-xs font-semibold text-yellow-400">Em breve</div>
+                    <div class="text-xs mt-1" style="color:var(--text-muted)">🔒 Indisponível</div>
+                </div>
+            </div>
+            <!-- Delivery warning for API-based proxy types -->
+            <div id="pm-delivery-warn" class="hidden mt-3 p-3 rounded-xl text-xs" style="background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.2);">
+                <i class="fas fa-clock text-yellow-400 mr-1"></i>
+                <span id="pm-delivery-warn-text">Proxies via API levam <strong>5 a 10 minutos</strong> para serem gerados após o pagamento.</span>
+            </div>
+        </div>
+
+        <!-- Period -->
+        <div class="mb-5">
+            <label class="block text-xs font-bold uppercase tracking-wider text-secondary mb-3">Período</label>
+            <div class="flex gap-2">
+                <button class="period-btn-portal selected" data-period="1m" onclick="selectPMPeriod('1m')">
+                    <div class="text-sm font-bold" style="color:var(--text-primary)">1 Mês</div>
+                    <div class="text-xs" style="color:var(--text-muted)">sem desc.</div>
+                </button>
+                <button class="period-btn-portal" data-period="6m" onclick="selectPMPeriod('6m')">
+                    <div class="text-sm font-bold" style="color:var(--text-primary)">6 Meses</div>
+                    <div class="text-xs text-green-500 font-semibold">−25%</div>
+                </button>
+                <button class="period-btn-portal" data-period="12m" onclick="selectPMPeriod('12m')">
+                    <div class="text-sm font-bold" style="color:var(--text-primary)">12 Meses</div>
+                    <div class="text-xs text-green-500 font-semibold">−35%</div>
+                </button>
+            </div>
+        </div>
+
+        <!-- Quantity -->
+        <div class="mb-5">
+            <label class="block text-xs font-bold uppercase tracking-wider text-secondary mb-3">Quantidade de Proxies</label>
+            <div class="flex items-center gap-3">
+                <button onclick="changePMQty(-1)" class="w-10 h-10 rounded-xl flex items-center justify-center text-lg font-bold border transition hover:border-green-500" style="background:var(--bg-secondary); border-color:var(--border-color); color:var(--text-primary)">−</button>
+                <input type="number" id="pm-qty" value="1" min="1" max="100"
+                    class="input-field flex-1 text-center py-2.5 rounded-xl text-xl font-bold"
+                    oninput="updatePMTotal()">
+                <button onclick="changePMQty(1)" class="w-10 h-10 rounded-xl flex items-center justify-center text-lg font-bold border transition hover:border-green-500" style="background:var(--bg-secondary); border-color:var(--border-color); color:var(--text-primary)">+</button>
+            </div>
+        </div>
+
+        <!-- Total -->
+        <div class="rounded-xl p-4 mb-5" style="background:rgba(34,197,94,0.07); border:1px solid rgba(34,197,94,0.2)">
+            <div class="flex justify-between items-baseline mb-1">
+                <span class="text-sm text-secondary">Total do período:</span>
+                <span id="pm-total" class="text-2xl font-bold text-green-400">R$ 29,90</span>
+            </div>
+            <div class="flex justify-between items-center">
+                <span class="text-xs text-secondary">Por proxy/mês:</span>
+                <span id="pm-per-proxy" class="text-sm font-semibold" style="color:var(--text-secondary)"></span>
+            </div>
+        </div>
+
+        <!-- Error -->
+        <div id="pm-error" class="hidden text-red-400 text-sm bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2 mb-4"></div>
+
+        <!-- Buy button -->
+        <button onclick="startPMPurchase()" id="pm-buy-btn" class="btn-primary w-full py-3.5 rounded-xl font-bold text-base flex items-center justify-center gap-2">
+            <i class="fas fa-shopping-cart"></i>
+            <span id="pm-buy-txt">Comprar Agora</span>
+            <i id="pm-buy-spin" class="fas fa-circle-notch spinner hidden"></i>
+        </button>
+        <p class="text-center text-xs mt-2" style="color:var(--text-muted)">🔒 Pagamento seguro via Stripe</p>
+    </div>
+</div>
+
+<script>
+// ── Constants ────────────────────────────────────────────────────────────────
+const API_URL = '';
+const SUPPORT_WA = 'https://wa.me/5511930070320?text=Olá! Preciso de suporte no FastProxy';
+const PM_PRICING = {
+    ipv6: { name:'IPv6',  icon:'🌐', sellPrice:29.90, minQty:1 },
+    ipv4: { name:'IPv4',  icon:'🖥️', sellPrice:39.90, minQty:1 },
+    isp:  { name:'ISP',   icon:'🏢', sellPrice:49.90, minQty:1 }
+};
+const PM_PERIODS = [
+    { id:'1m',  months:1,  discount:0    },
+    { id:'6m',  months:6,  discount:0.25 },
+    { id:'12m', months:12, discount:0.35 }
+];
+const PERIOD_NAMES = { '1m':'1 Mês','6m':'6 Meses','12m':'12 Meses','1w':'1 Sem','2w':'2 Sem','3m':'3 Meses',monthly:'Mensal',annual:'Anual' };
+
+// ── State ────────────────────────────────────────────────────────────────────
+let token           = localStorage.getItem('fastproxy_token');
+let currentUser     = JSON.parse(localStorage.getItem('fastproxy_user')         || 'null');
+let currentSubscription = JSON.parse(localStorage.getItem('fastproxy_subscription') || 'null');
+let currentProxies  = JSON.parse(localStorage.getItem('fastproxy_proxies')      || '[]');
+let selectedProxyId = null;
+let pendingResetToken = null;
+let pollIntervalRef = null;  // for polling pending proxies
+
+// Plans modal state
+let pmType   = 'ipv6';
+let pmPeriod = '1m';
+
+// ── Init ─────────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+    initTheme();
+
+    const urlParams = new URLSearchParams(window.location.search);
+
+    // Check for password reset token in URL
+    const resetToken = urlParams.get('reset_token');
+    if (resetToken) {
+        pendingResetToken = resetToken;
+        showTab('reset');
+        return; // Don't auto-login, show reset form
+    }
+
+    if (token && currentUser) {
+        showDashboard();
+        loadUserData().then(() => {
+            // Auto-poll for ProxySeller API delivery every 60s regardless of pending status
+            startAutoPoll();
+        });
+
+        const welcomeType = urlParams.get('welcome');
+        if (welcomeType) {
+            const banner  = document.getElementById('welcome-banner');
+            const titleEl = document.getElementById('welcome-title');
+            const subEl   = document.getElementById('welcome-subtitle');
+            if (welcomeType === 'new') {
+                titleEl.textContent = 'Conta criada e pagamento confirmado! 🎉';
+                subEl.textContent   = 'Bem-vindo ao FastProxy! Seus proxies estão prontos abaixo.';
+            } else {
+                titleEl.textContent = 'Pagamento confirmado! ✅';
+                subEl.textContent   = 'Seus proxies foram ativados. Confira abaixo.';
+            }
+            banner.classList.remove('hidden');
+            setTimeout(() => banner.classList.add('hidden'), 8000);
+            window.history.replaceState({}, '', '/portal.html');
+        }
+    }
+});
+
+// ── Theme ────────────────────────────────────────────────────────────────────
+function toggleTheme() {
+    const html = document.documentElement;
+    const logo = document.getElementById('portal-logo');
+    if (!html.classList.contains('light')) {
+        html.classList.add('light');
+        localStorage.setItem('theme', 'light');
+        if (logo) logo.src = 'https://i.ibb.co/ymxkPNS0/LOGO-FAST-PROXY-black.png';
+    } else {
+        html.classList.remove('light');
+        localStorage.setItem('theme', 'dark');
+        if (logo) logo.src = 'https://i.ibb.co/SwQ6ksRy/LOGO-FAST-PROXY.png';
+    }
+}
+function initTheme() {
+    const saved = localStorage.getItem('theme');
+    const html  = document.documentElement;
+    if (saved === 'light') html.classList.add('light');
+    else if (!saved && window.matchMedia('(prefers-color-scheme: light)').matches) html.classList.add('light');
+}
+
+// ── Tabs ─────────────────────────────────────────────────────────────────────
+function showTab(tab) {
+    ['login','register','forgot','reset'].forEach(t => {
+        const btn  = document.getElementById(`tab-${t}`);
+        const form = document.getElementById(`${t}-form`);
+        const isActive = t === tab;
+        if (btn)  btn.className  = isActive
+            ? 'flex-1 pb-3 text-center font-medium text-green-400 border-b-2 border-green-400 text-sm'
+            : 'flex-1 pb-3 text-center font-medium text-secondary border-b-2 border-transparent hover:text-white transition text-sm';
+        if (form) form.classList.toggle('hidden', !isActive);
+    });
+    // Show reset tab button if needed
+    const resetTab = document.getElementById('tab-reset');
+    if (tab === 'reset' && !resetTab) {
+        // Just show the form
+    }
+}
+
+// ── Auth ─────────────────────────────────────────────────────────────────────
+async function handleLogin(e) {
+    e.preventDefault();
+    const email    = document.getElementById('login-email').value.trim();
+    const password = document.getElementById('login-password').value;
+    const errDiv   = document.getElementById('login-error');
+    const btn      = document.getElementById('login-btn');
+
+    errDiv.classList.add('hidden');
+    document.getElementById('login-btn-txt').textContent = 'Entrando…';
+    document.getElementById('login-spin').classList.remove('hidden');
+    btn.disabled = true;
+
+    try {
+        const res  = await fetch(`${API_URL}/api/subscription/login`, {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+            token = data.token;
+            currentUser = data.user;
+            currentProxies = data.proxies || [];
+
+            let subs = [];
+            if (data.subscription) {
+                subs = [{
+                    id: data.subscription.id, period: data.subscription.period,
+                    proxyCount: data.subscription.proxyCount, status: data.subscription.status,
+                    startDate: data.subscription.startDate, endDate: data.subscription.endDate,
+                    isActive: data.hasActiveSubscription
+                }];
+            }
+            currentSubscription = { hasActiveSubscription: data.hasActiveSubscription || currentProxies.length > 0, subscriptions: subs };
+
+            localStorage.setItem('fastproxy_token',        token);
+            localStorage.setItem('fastproxy_user',         JSON.stringify(currentUser));
+            localStorage.setItem('fastproxy_subscription', JSON.stringify(currentSubscription));
+            localStorage.setItem('fastproxy_proxies',      JSON.stringify(currentProxies));
+
+            showDashboard();
+            renderDashboard();
+        } else {
+            errDiv.textContent = data.message || 'Credenciais inválidas';
+            errDiv.classList.remove('hidden');
+            resetLoginBtn();
+        }
+    } catch {
+        errDiv.textContent = 'Erro de conexão. Verifique sua internet.';
+        errDiv.classList.remove('hidden');
+        resetLoginBtn();
+    }
+}
+function resetLoginBtn() {
+    document.getElementById('login-btn-txt').textContent = 'Entrar';
+    document.getElementById('login-spin').classList.add('hidden');
+    document.getElementById('login-btn').disabled = false;
+}
+
+async function handleRegister(e) {
+    e.preventDefault();
+    const email    = document.getElementById('reg-email').value.trim();
+    const password = document.getElementById('reg-password').value;
+    const confirm  = document.getElementById('reg-password-confirm').value;
+    const whatsapp = document.getElementById('reg-whatsapp').value;
+    const errDiv   = document.getElementById('register-error');
+
+    if (password !== confirm) { errDiv.textContent = 'As senhas não coincidem.'; errDiv.classList.remove('hidden'); return; }
+    if (password.length < 6)  { errDiv.textContent = 'Senha deve ter ≥ 6 caracteres.'; errDiv.classList.remove('hidden'); return; }
+
+    errDiv.classList.add('hidden');
+
+    try {
+        const res  = await fetch(`${API_URL}/api/subscription/register`, {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({ email, password, whatsapp })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+            token = data.token; currentUser = data.user;
+            currentProxies = []; currentSubscription = null;
+            localStorage.setItem('fastproxy_token', token);
+            localStorage.setItem('fastproxy_user', JSON.stringify(currentUser));
+            showToast('Conta criada! Assine um plano para receber seus proxies.', 'success');
+            showDashboard();
+            renderDashboard();
+        } else {
+            errDiv.textContent = data.message || 'Erro ao criar conta';
+            errDiv.classList.remove('hidden');
+        }
+    } catch {
+        errDiv.textContent = 'Erro de conexão.';
+        errDiv.classList.remove('hidden');
+    }
+}
+
+async function handleForgotPassword(e) {
+    e.preventDefault();
+    const email  = document.getElementById('forgot-email').value.trim();
+    const msgEl  = document.getElementById('forgot-message');
+    const btn    = document.getElementById('forgot-btn');
+    msgEl.classList.add('hidden');
+
+    document.getElementById('forgot-btn-txt').textContent = 'Enviando…';
+    document.getElementById('forgot-spin').classList.remove('hidden');
+    btn.disabled = true;
+
+    try {
+        const res  = await fetch(`${API_URL}/api/subscription/forgot-password`, {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({ email })
+        });
+        const data = await res.json();
+
+        msgEl.textContent = data.message || 'Email enviado!';
+        msgEl.className = 'rounded-lg px-3 py-2 text-sm bg-green-500/15 border border-green-500/25 text-green-400';
+        msgEl.classList.remove('hidden');
+    } catch {
+        msgEl.textContent = 'Erro de conexão. Tente novamente.';
+        msgEl.className = 'rounded-lg px-3 py-2 text-sm bg-red-500/15 border border-red-500/25 text-red-400';
+        msgEl.classList.remove('hidden');
+    } finally {
+        document.getElementById('forgot-btn-txt').textContent = 'Enviar link de recuperação';
+        document.getElementById('forgot-spin').classList.add('hidden');
+        btn.disabled = false;
+    }
+}
+
+async function handleResetPassword(e) {
+    e.preventDefault();
+    const newPwd  = document.getElementById('reset-password').value;
+    const confirm = document.getElementById('reset-password-confirm').value;
+    const msgEl   = document.getElementById('reset-message');
+
+    if (newPwd !== confirm) {
+        msgEl.textContent = 'As senhas não coincidem.';
+        msgEl.className   = 'rounded-lg px-3 py-2 text-sm bg-red-500/15 border border-red-500/25 text-red-400';
+        msgEl.classList.remove('hidden');
+        return;
+    }
+
+    try {
+        const res  = await fetch(`${API_URL}/api/subscription/reset-password`, {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({ token: pendingResetToken, newPassword: newPwd })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+            msgEl.textContent = data.message;
+            msgEl.className   = 'rounded-lg px-3 py-2 text-sm bg-green-500/15 border border-green-500/25 text-green-400';
+            msgEl.classList.remove('hidden');
+            pendingResetToken = null;
+            window.history.replaceState({}, '', '/portal.html');
+            setTimeout(() => showTab('login'), 2500);
+        } else {
+            msgEl.textContent = data.message || 'Erro ao redefinir senha.';
+            msgEl.className   = 'rounded-lg px-3 py-2 text-sm bg-red-500/15 border border-red-500/25 text-red-400';
+            msgEl.classList.remove('hidden');
+        }
+    } catch {
+        msgEl.textContent = 'Erro de conexão.';
+        msgEl.className   = 'rounded-lg px-3 py-2 text-sm bg-red-500/15 border border-red-500/25 text-red-400';
+        msgEl.classList.remove('hidden');
+    }
+}
+
+function showDashboard() {
+    document.getElementById('login-section').classList.add('hidden');
+    document.getElementById('dashboard-section').classList.remove('hidden');
+    document.getElementById('nav-user').classList.remove('hidden');
+    document.getElementById('nav-user').classList.add('flex');
+    document.getElementById('nav-email').textContent = currentUser?.email || '';
+}
+
+function logout() {
+    token = null; currentUser = null; currentSubscription = null; currentProxies = [];
+    ['fastproxy_token','fastproxy_user','fastproxy_subscription','fastproxy_proxies'].forEach(k => localStorage.removeItem(k));
+    document.getElementById('login-section').classList.remove('hidden');
+    document.getElementById('dashboard-section').classList.add('hidden');
+    document.getElementById('nav-user').classList.add('hidden');
+    document.getElementById('nav-user').classList.remove('flex');
+}
+
+function togglePassword(id) {
+    const inp = document.getElementById(id);
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+
+// ── renderDashboard ───────────────────────────────────────────────────────────
+function renderDashboard() {
+    // 1. Name
+    const nameEl = document.getElementById('user-name');
+    if (nameEl) nameEl.textContent = currentUser?.name || currentUser?.email?.split('@')[0] || 'usuário';
+
+    // 2. Resolve subscription
+    let sub = null, hasActive = false;
+    if (currentSubscription) {
+        if (currentSubscription.subscriptions && Array.isArray(currentSubscription.subscriptions)) {
+            sub = currentSubscription.subscriptions.find(s => s.isActive || s.status === 'active')
+               || currentSubscription.subscriptions[0] || null;
+            hasActive = !!currentSubscription.hasActiveSubscription;
+        } else if (currentSubscription.subscription?.id) {
+            sub = currentSubscription.subscription;
+            hasActive = !!currentSubscription.hasActiveSubscription || sub.status === 'active';
+        } else if (currentSubscription.id && currentSubscription.period) {
+            sub = currentSubscription;
+            hasActive = sub.status === 'active';
+        }
+    }
+
+    const qty      = sub?.proxyCount || sub?.proxy_count || currentProxies.length || 0;
+    const period   = PERIOD_NAMES[sub?.period] || sub?.period || '—';
+    const endRaw   = sub?.endDate   || sub?.end_date;
+    const startRaw = sub?.startDate || sub?.start_date;
+    const endFmt   = endRaw   ? new Date(endRaw).toLocaleDateString('pt-BR')   : '—';
+    const startFmt = startRaw ? new Date(startRaw).toLocaleDateString('pt-BR') : '—';
+
+    // 3. Subtitle
+    const subInfoEl = document.getElementById('subscription-info');
+    if (subInfoEl) {
+        if (sub && hasActive) subInfoEl.textContent = `${qty} proxy${qty !== 1?'s':''} • Plano ${period} • vence ${endFmt}`;
+        else if (currentProxies.length > 0) subInfoEl.textContent = `${currentProxies.length} proxy${currentProxies.length !== 1?'s':''} ativo${currentProxies.length!==1?'s':''}`;
+        else subInfoEl.textContent = 'Sem assinatura ativa.';
+    }
+
+    // 4. Subscription details card
+    const subDetailsEl = document.getElementById('subscription-details');
+    if (subDetailsEl) {
+        if (sub) {
+            const statusHtml = (sub.status === 'active' || hasActive)
+                ? '<span class="font-semibold text-green-400">✓ Ativo</span>'
+                : `<span class="text-red-400 capitalize">${sub.status || '—'}</span>`;
+            subDetailsEl.innerHTML = `
+                <div class="flex justify-between py-1.5"><span class="text-secondary">Plano</span><span class="font-medium">${period}</span></div>
+                <div class="flex justify-between py-1.5"><span class="text-secondary">Proxies</span><span class="font-medium">${qty}</span></div>
+                <div class="flex justify-between py-1.5"><span class="text-secondary">Início</span><span class="font-medium">${startFmt}</span></div>
+                <div class="flex justify-between py-1.5"><span class="text-secondary">Vencimento</span><span class="font-medium">${endFmt}</span></div>
+                <div class="flex justify-between py-1.5"><span class="text-secondary">Status</span>${statusHtml}</div>
+                <div class="mt-3 pt-3" style="border-top:1px solid var(--border-color)">
+                    <a href="/cancelar.html" class="text-xs flex items-center gap-1 transition" style="color:rgba(239,68,68,0.7)" onmouseover="this.style.color='#f87171'" onmouseout="this.style.color='rgba(239,68,68,0.7)'">
+                        <i class="fas fa-times-circle"></i> Cancelar assinatura
+                    </a>
+                </div>
+            `;
+        } else {
+            subDetailsEl.innerHTML = `<p class="text-secondary text-sm">Nenhuma assinatura ativa.</p>`;
+        }
+    }
+
+    // 5. Update action card text
+    const actionTitle = document.getElementById('action-title');
+    const actionDesc  = document.getElementById('action-desc');
+    const openLabel   = document.getElementById('open-plans-label');
+    if (!sub && currentProxies.length === 0) {
+        if (actionTitle) actionTitle.textContent = 'Assinar um Plano';
+        if (actionDesc)  actionDesc.textContent  = 'Escolha um tipo de proxy e comece agora.';
+        if (openLabel)   openLabel.textContent   = 'Ver Planos e Preços';
+    } else {
+        if (actionTitle) actionTitle.textContent = 'Adicionar Proxies';
+        if (actionDesc)  actionDesc.textContent  = 'Compre mais proxies para o seu account.';
+        if (openLabel)   openLabel.textContent   = 'Comprar Mais Proxies';
+    }
+
+    // 6. Expiration check
+    const expAlert = document.getElementById('expiration-alert');
+    if (expAlert && sub && endRaw) {
+        const daysLeft = Math.ceil((new Date(endRaw) - new Date()) / (1000*60*60*24));
+        if (daysLeft <= 5 && daysLeft > 0) expAlert.classList.remove('hidden');
+    }
+
+    // 7. Render proxies
+    renderProxies(hasActive || currentProxies.length > 0);
+}
+
+// ── loadUserData ─────────────────────────────────────────────────────────────
+async function loadUserData() {
+    const t = localStorage.getItem('fastproxy_token');
+    if (!t) { logout(); return; }
+
+    // Show cached data fast
+    const storedUser  = JSON.parse(localStorage.getItem('fastproxy_user')         || 'null');
+    const storedSub   = JSON.parse(localStorage.getItem('fastproxy_subscription') || 'null');
+    const storedProxy = JSON.parse(localStorage.getItem('fastproxy_proxies')      || '[]');
+    if (storedUser || storedSub || storedProxy.length > 0) {
+        currentUser = storedUser || currentUser;
+        currentProxies = storedProxy.length > 0 ? storedProxy : currentProxies;
+        currentSubscription = storedSub || currentSubscription;
+        renderDashboard();
+    }
+
+    // Then refresh from server
+    try {
+        const res  = await fetch(`${API_URL}/api/subscription/me`, { headers:{ Authorization:`Bearer ${t}` } });
+        const data = await res.json();
+
+        if (!data.success) { if (res.status === 401) logout(); return; }
+
+        currentUser         = data.user;
+        currentProxies      = data.proxies || [];
+        currentSubscription = data;
+
+        localStorage.setItem('fastproxy_user',         JSON.stringify(currentUser));
+        localStorage.setItem('fastproxy_proxies',      JSON.stringify(currentProxies));
+        localStorage.setItem('fastproxy_subscription', JSON.stringify(data));
+
+        renderDashboard();
+
+        if (data.discounts?.length > 0) {
+            const d = data.discounts[0];
+            document.getElementById('discount-details').textContent = `Desconto de ${d.discountPercent}% disponível para renovação!`;
+            document.getElementById('discount-banner').classList.remove('hidden');
+        }
+    } catch (err) {
+        console.error('loadUserData error:', err);
+    }
+}
+
+// ── renderProxies ─────────────────────────────────────────────────────────────
+function renderProxies(hasActive = true) {
+    const list = document.getElementById('proxies-list');
+
+    if (!currentProxies || currentProxies.length === 0) {
+        list.innerHTML = `
+            <div class="text-center py-10">
+                <div class="w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center" style="background:rgba(34,197,94,0.08); border:1px solid rgba(34,197,94,0.15)">
+                    <i class="fas fa-lock text-green-400 text-2xl"></i>
+                </div>
+                <p class="font-semibold mb-1">${hasActive ? 'Nenhum proxy encontrado' : 'Assinatura necessária'}</p>
+                <p class="text-secondary text-sm mb-4">${hasActive ? 'Seus proxies aparecerão aqui após a compra.' : 'Assine um plano para receber seus proxies agora.'}</p>
+                <button onclick="openPlansModal()" class="btn-primary px-5 py-2.5 rounded-xl text-sm font-semibold inline-flex items-center gap-2">
+                    <i class="fas fa-shopping-cart"></i>
+                    ${hasActive ? 'Comprar Proxies' : 'Assinar Agora'}
+                </button>
+            </div>
+        `;
+        return;
+    }
+
+    // Build "copy all" block + individual proxy cards
+    const allLine = currentProxies.map(p => `${p.username}:${p.password}@${p.ip}:${p.port}`).join('\n');
+
+    list.innerHTML = `
+        <div class="rounded-xl p-3.5 mb-2 flex items-center justify-between" style="background:rgba(34,197,94,0.07); border:1px solid rgba(34,197,94,0.2)">
+            <span class="text-sm font-semibold text-green-400"><i class="fas fa-layer-group mr-2"></i>Copiar todos (${currentProxies.length} proxies)</span>
+            <button onclick="copyAllProxies()" class="text-xs font-bold px-3 py-1.5 rounded-lg transition" style="background:#22c55e; color:#000;">
+                <i class="fas fa-copy mr-1"></i> Copiar
+            </button>
+        </div>
+    ` + currentProxies.map((p, idx) => {
+        const proxyLine = p.line || `${p.username}:${p.password}@${p.ip}:${p.port}`;
+        const createdDate = p.createdAt ? new Date(p.createdAt).toLocaleDateString('pt-BR') : '';
+        const isPending = p.ip?.includes('pending') || p.username === 'pending';
+        return `
+        <div class="proxy-card p-4">
+            <div class="flex items-start justify-between gap-3">
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-2 mb-1.5 flex-wrap">
+                        <span class="w-2 h-2 rounded-full flex-shrink-0" style="background:${isPending?'#fbbf24':'#22c55e'}"></span>
+                        <span class="text-xs font-mono" style="color:var(--text-secondary)">${p.ip}:${p.port}</span>
+                        ${createdDate ? `<span class="text-xs" style="color:var(--text-muted)">${createdDate}</span>` : ''}
+                        ${isPending ? '<span class="text-xs font-semibold text-yellow-400 bg-yellow-400/10 px-2 py-0.5 rounded-full">⏳ Provisionando</span>' : ''}
+                    </div>
+                    <code class="text-xs text-green-400 break-all select-all">${proxyLine}</code>
+                </div>
+                <div class="flex gap-1.5 flex-shrink-0">
+                    <button onclick='copyProxyLine(${JSON.stringify(proxyLine)})'
+                        class="p-2 rounded-lg transition hover:bg-green-500/10"
+                        style="background:var(--bg-secondary); border:1px solid var(--border-color)"
+                        title="Copiar">
+                        <i class="fas fa-copy text-xs text-green-400"></i>
+                    </button>
+                    ${!isPending ? `
+                    <button onclick="openReplaceModal(${p.id})"
+                        id="swap-btn-${p.id}"
+                        class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5"
+                        style="background:var(--bg-secondary); border:1px solid var(--border-color); color:var(--text-secondary)"
+                        title="Trocar IP">
+                        <i class="fas fa-sync-alt text-xs"></i>
+                        <span>Trocar IP</span>
+                        <span id="swap-price-${p.id}" class="swap-price-badge hidden">...</span>
+                    </button>` : ''}
+                </div>
+            </div>
+        </div>`;
+    }).join('');
+
+    // ── Provisioning poll: if any pending proxies, call poll endpoint every 30s
+    if (pollIntervalRef) { clearInterval(pollIntervalRef); pollIntervalRef = null; }
+    const hasPending = currentProxies.some(p => p.ip?.includes('pending') || p.username === 'pending');
+    if (hasPending && token) {
+        pollIntervalRef = setInterval(() => fetchProxiesFromAPI(), 30000);
+        // First poll immediately
+        setTimeout(() => fetchProxiesFromAPI(), 3000);
+    }
+
+    // Eagerly load swap prices for subscribed users
+    const subId = currentSubscription?.subscriptions?.[0]?.id
+               || currentSubscription?.subscription?.id
+               || currentSubscription?.id;
+    if (subId) {
+        fetch(`${API_URL}/api/subscription/replacement-price/${subId}`, {
+            headers:{ Authorization:`Bearer ${token}` }
+        }).then(r=>r.json()).then(data => {
+            if (data.price) {
+                currentProxies.forEach(p => {
+                    const badge = document.getElementById(`swap-price-${p.id}`);
+                    if (badge) {
+                        badge.textContent = `R$${data.price.toFixed(2).replace('.',',')}`;
+                        badge.classList.remove('hidden');
+                    }
+                    // Also store for the modal
+                    p._swapPrice      = data.price;
+                    p._swapDays       = data.daysSinceStart;
+                });
+            }
+        }).catch(()=>{});
+    }
+}
+
+function copyAllProxies() {
+    const text = currentProxies.map(p => `${p.username}:${p.password}@${p.ip}:${p.port}`).join('\n');
+    navigator.clipboard.writeText(text).then(() => showToast(`${currentProxies.length} proxies copiados!`, 'success')).catch(() => showToast('Erro ao copiar','error'));
+}
+
+function copyProxyLine(line) {
+    navigator.clipboard.writeText(line).then(() => showToast('Proxy copiado!','success')).catch(() => showToast('Erro ao copiar','error'));
+}
+
+function refreshProxies() {
+    loadUserData();
+    showToast('Atualizando dados…', 'info');
+}
+
+// Auto-poll for ProxySeller proxy delivery (every 60s)
+function startAutoPoll() {
+    if (!token) return;
+    // First poll after 30s, then every 60s
+    setTimeout(() => {
+        fetchProxiesFromAPI();
+        // Continue polling every 60s
+        pollIntervalRef = setInterval(fetchProxiesFromAPI, 60000);
+    }, 30000);
+}
+
+async function fetchProxiesFromAPI() {
+    if (!token) return;
+    fetch(`${API_URL}/api/subscription/fetch-proxies`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` }
+    }).then(r => r.json()).then(data => {
+        if (data.success && data.fetched > 0) {
+            showToast(`✨ ${data.fetched} proxy(s) prontos!`, 'success');
+            // Stop polling since we got new proxies
+            if (pollIntervalRef) { clearInterval(pollIntervalRef); pollIntervalRef = null; }
+            // Reload user data to get updated proxy list
+            loadUserData();
+        } else if (data.success && data.provisioning) {
+            // Still provisioning, update timer
+            updateProvisioningTimer(data.message || 'Proxies sendo provisionados...');
+        }
+    }).catch(() => {});
+}
+
+function updateProvisioningTimer(message) {
+    const existing = document.getElementById('provisioning-toast');
+    if (existing) existing.querySelector('p').textContent = message;
+}
+
+// ── Replace proxy modal ───────────────────────────────────────────────────────
+function openReplaceModal(proxyId) {
+    selectedProxyId = proxyId;
+    const proxy = currentProxies.find(p => p.id === proxyId);
+
+    // Update price display
+    const priceDisplay  = document.getElementById('replace-price-display');
+    const priceReason   = document.getElementById('replace-price-reason');
+    const replacePoints = document.getElementById('replace-points');
+
+    if (proxy?._swapPrice) {
+        priceDisplay.textContent = `R$ ${proxy._swapPrice.toFixed(2).replace('.',',')}`;
+        const days = proxy._swapDays || 0;
+        priceReason.textContent = days <= 3 ? `${days} dias de uso (1–3 dias: R$1,99)`
+                                : days <= 7 ? `${days} dias de uso (4–7 dias: R$5,99)`
+                                :             `${days} dias de uso (8+ dias: R$11,99)`;
+    } else {
+        priceDisplay.textContent = 'R$ 1,99 – R$ 11,99';
+        priceReason.textContent = 'Preço varia conforme dias de uso';
+
+        // Try fetching if we don't have cached price
+        const subId = currentSubscription?.subscriptions?.[0]?.id || currentSubscription?.id;
+        if (subId) {
+            fetch(`${API_URL}/api/subscription/replacement-price/${subId}`, {
+                headers:{ Authorization:`Bearer ${token}` }
+            }).then(r=>r.json()).then(data => {
+                if (data.price) {
+                    priceDisplay.textContent = `R$ ${data.price.toFixed(2).replace('.',',')}`;
+                    const d = data.daysSinceStart || 0;
+                    priceReason.textContent = `${d} dias de uso`;
+                }
+            }).catch(()=>{});
+        }
+    }
+
+    // Check reward points
+    fetch(`${API_URL}/api/rewards/balance`, { headers:{ Authorization:`Bearer ${token}` } })
+        .then(r=>r.json())
+        .then(data => {
+            if (data.success && data.points?.available >= 100) {
+                document.getElementById('replace-points-avail').textContent = data.points.available;
+                replacePoints.classList.remove('hidden');
+            } else {
+                replacePoints.classList.add('hidden');
+            }
+        }).catch(()=> replacePoints.classList.add('hidden'));
+
+    document.getElementById('replace-error').classList.add('hidden');
+    document.getElementById('replace-modal').classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeReplaceModal() {
+    document.getElementById('replace-modal').classList.add('hidden');
+    document.body.style.overflow = '';
+    selectedProxyId = null;
+}
+
+async function swapWithPoints() {
+    if (!selectedProxyId) return;
+    const reason = document.getElementById('replace-reason').value;
+    try {
+        const res  = await fetch(`${API_URL}/api/subscription/replace-proxy`, {
+            method:'POST', headers:{'Content-Type':'application/json', Authorization:`Bearer ${token}`},
+            body: JSON.stringify({ proxyId:selectedProxyId, reason, usePoints:true })
+        });
+        const data = await res.json();
+        if (data.success) {
+            showToast('Proxy trocado grátis com pontos! 🎉','success');
+            closeReplaceModal(); loadUserData();
+        } else { showToast(data.message || 'Erro ao trocar','error'); }
+    } catch { showToast('Erro de conexão','error'); }
+}
+
+async function openCheckoutSwap() {
+    if (!selectedProxyId) return;
+    const reason = document.getElementById('replace-reason').value;
+    const errDiv = document.getElementById('replace-error');
+    errDiv.classList.add('hidden');
+
+    const btn = document.getElementById('swap-pay-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-circle-notch spinner mr-2"></i>Redirecionando…';
+
+    try {
+        const res  = await fetch(`${API_URL}/api/stripe/create-swap-checkout`, {
+            method:'POST', headers:{'Content-Type':'application/json', Authorization:`Bearer ${token}`},
+            body: JSON.stringify({ proxyId:selectedProxyId, reason, email:currentUser?.email })
+        });
+        const data = await res.json();
+
+        if (data.success && data.url) {
+            window.location.href = data.url;
+        } else {
+            errDiv.textContent = data.message || 'Erro ao criar checkout';
+            errDiv.classList.remove('hidden');
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-credit-card mr-2"></i>Pagar e Trocar IP';
+        }
+    } catch {
+        errDiv.textContent = 'Erro de conexão.';
+        errDiv.classList.remove('hidden');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-credit-card mr-2"></i>Pagar e Trocar IP';
+    }
+}
+
+// ── Plans modal ───────────────────────────────────────────────────────────────
+function openPlansModal() {
+    pmType   = 'ipv6';
+    pmPeriod = '1m';
+    document.querySelectorAll('.plan-type-card-portal').forEach(c => c.classList.remove('selected'));
+    document.getElementById('pm-card-ipv6').classList.add('selected');
+    document.querySelectorAll('.period-btn-portal').forEach(b => {
+        b.classList.toggle('selected', b.dataset.period === '1m');
+    });
+    document.getElementById('pm-qty').value = 1;
+    document.getElementById('pm-error').classList.add('hidden');
+    document.getElementById('pm-delivery-warn').classList.add('hidden');
+
+    const pmBuyBtn  = document.getElementById('pm-buy-btn');
+    const pmBuyTxt  = document.getElementById('pm-buy-txt');
+    const pmBuySpin = document.getElementById('pm-buy-spin');
+    pmBuyBtn.disabled = false;
+    pmBuyTxt.textContent = 'Comprar Agora';
+    pmBuySpin.classList.add('hidden');
+
+    updatePMTotal();
+    document.getElementById('plans-modal').classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+}
+
+function closePlansModal() {
+    document.getElementById('plans-modal').classList.add('hidden');
+    document.body.style.overflow = '';
+}
+
+function selectPMType(type) {
+    pmType = type;
+    document.querySelectorAll('.plan-type-card-portal').forEach(c => c.classList.remove('selected'));
+    document.getElementById(`pm-card-${type}`)?.classList.add('selected');
+    const warn = document.getElementById('pm-delivery-warn');
+    if (type === 'ipv6') {
+        warn?.classList.add('hidden');
+    } else {
+        warn?.classList.remove('hidden');
+    }
+    updatePMTotal();
+}
+
+function selectPMPeriod(id) {
+    pmPeriod = id;
+    document.querySelectorAll('.period-btn-portal').forEach(b => {
+        b.classList.toggle('selected', b.dataset.period === id);
+    });
+    updatePMTotal();
+}
+
+function changePMQty(delta) {
+    const input  = document.getElementById('pm-qty');
+    const minVal = PM_PRICING[pmType]?.minQty || 1;
+    input.value  = Math.max(minVal, parseInt(input.value || 1) + delta);
+    updatePMTotal();
+}
+
+function updatePMTotal() {
+    const info   = PM_PRICING[pmType];
+    const period = PM_PERIODS.find(p => p.id === pmPeriod) || PM_PERIODS[0];
+    const qty    = parseInt(document.getElementById('pm-qty').value) || 1;
+
+    const pricePerMonth = info.sellPrice * (1 - period.discount);
+    const total         = pricePerMonth * period.months * qty;
+
+    document.getElementById('pm-total').textContent    = `R$ ${total.toFixed(2).replace('.',',')}`;
+    document.getElementById('pm-per-proxy').textContent = `R$ ${info.sellPrice.toFixed(2).replace('.',',')}${period.discount>0?` (−${Math.round(period.discount*100)}%)`:''}`;
+}
+
+async function startPMPurchase() {
+    const qty = parseInt(document.getElementById('pm-qty').value) || 1;
+    const errDiv  = document.getElementById('pm-error');
+    const btn     = document.getElementById('pm-buy-btn');
+    const btnTxt  = document.getElementById('pm-buy-txt');
+    const btnSpin = document.getElementById('pm-buy-spin');
+
+    errDiv.classList.add('hidden');
+    btn.disabled = true;
+    btnTxt.textContent = 'Criando checkout…';
+    btnSpin.classList.remove('hidden');
+
+    try {
+        const res  = await fetch(`${API_URL}/api/stripe/create-checkout`, {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({
+                email:      currentUser?.email,
+                type:       pmType,
+                period:     pmPeriod,
+                proxyCount: qty
+            })
+        });
+        const data = await res.json();
+
+        if (data.success && data.checkoutUrl) {
+            window.location.href = data.checkoutUrl;
+        } else {
+            errDiv.textContent = data.error || data.message || 'Erro ao criar checkout.';
+            errDiv.classList.remove('hidden');
+            btn.disabled = false;
+            btnTxt.textContent = 'Comprar Agora';
+            btnSpin.classList.add('hidden');
+        }
+    } catch {
+        errDiv.textContent = 'Erro de conexão. Tente novamente.';
+        errDiv.classList.remove('hidden');
+        btn.disabled = false;
+        btnTxt.textContent = 'Comprar Agora';
+        btnSpin.classList.add('hidden');
+    }
+}
+
+// ── History ───────────────────────────────────────────────────────────────────
+let historyLoaded = false;
+
+function toggleHistory() {
+    const panel  = document.getElementById('history-panel');
+    const isOpen = !panel.classList.contains('hidden');
+    panel.classList.toggle('hidden', isOpen);
+
+    if (!isOpen && !historyLoaded) loadHistory();
+}
+
+async function loadHistory() {
+    const panel   = document.getElementById('history-panel');
+    const loading = document.getElementById('history-loading');
+    const content = document.getElementById('history-content');
+
+    loading.classList.remove('hidden');
+    content.innerHTML = '';
+
+    try {
+        const res  = await fetch(`${API_URL}/api/subscription/history`, {
+            headers:{ Authorization:`Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        loading.classList.add('hidden');
+
+        if (!data.success || !data.history?.length) {
+            content.innerHTML = '<p class="text-secondary text-sm py-2">Nenhuma transação encontrada.</p>';
+            return;
+        }
+
+        const STATUS_CLASS = { active:'status-active', cancelled:'status-cancelled', expired:'status-expired' };
+        const STATUS_LABEL = { active:'Ativo', cancelled:'Cancelado', expired:'Expirado', paid:'Pago' };
+
+        content.innerHTML = data.history.map(h => `
+            <div class="history-item">
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm font-medium truncate">${h.description}</p>
+                    <p class="text-xs mt-0.5" style="color:var(--text-muted)">
+                        ${new Date(h.date).toLocaleDateString('pt-BR')}
+                        ${h.endDate ? ` · até ${new Date(h.endDate).toLocaleDateString('pt-BR')}` : ''}
+                    </p>
+                </div>
+                <div class="flex items-center gap-2 flex-shrink-0">
+                    <span class="text-sm font-bold text-green-400">R$ ${(h.amount||0).toFixed(2).replace('.',',')}</span>
+                    <span class="status-badge ${STATUS_CLASS[h.status] || 'status-expired'}">${STATUS_LABEL[h.status] || h.status}</span>
+                </div>
+            </div>
+        `).join('');
+
+        historyLoaded = true;
+    } catch {
+        loading.classList.add('hidden');
+        content.innerHTML = '<p class="text-red-400 text-sm py-2">Erro ao carregar histórico.</p>';
+    }
+}
+
+// ── Misc ──────────────────────────────────────────────────────────────────────
+function useRenewalDiscount() {
+    openPlansModal();
+}
+
+function redeemPoints() {
+    showToast('Em breve: resgate de pontos por proxies grátis!','info');
+}
+
+function showToast(message, type = 'info') {
+    const container = document.getElementById('toast-container');
+    const toast = document.createElement('div');
+    const colors = { success:'border-green-500 text-green-400', error:'border-red-500 text-red-400', info:'border-blue-500 text-blue-400' };
+    toast.className = `toast card p-3.5 flex items-center gap-2 ${colors[type] || colors.info}`;
+    toast.style.minWidth = '220px';
+    toast.innerHTML = `
+        <i class="fas ${type==='success'?'fa-check-circle':type==='error'?'fa-times-circle':'fa-info-circle'} flex-shrink-0"></i>
+        <p class="text-sm">${message}</p>
+    `;
+    container.appendChild(toast);
+    setTimeout(() => { toast.style.opacity='0'; toast.style.transition='opacity 0.3s'; setTimeout(()=>toast.remove(),300); }, 3500);
+}
+
+// Close modals on backdrop click
+document.getElementById('replace-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeReplaceModal();
+});
+document.getElementById('plans-modal').addEventListener('click', function(e) {
+    if (e.target === this) closePlansModal();
+});
+</script>
+</body>
+</html>

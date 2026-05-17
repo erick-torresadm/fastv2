@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="pt-br" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preview: Novos Planos FastProxy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-primary: #020617;
+            --bg-secondary: #0f172a;
+            --accent: #22c55e;
+            --accent-glow: rgba(34, 197, 94, 0.5);
+            --card-bg: rgba(30, 41, 59, 0.5);
+            --border: rgba(255, 255, 255, 0.08);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-primary);
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        .glass {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #4ade80 0%, #22c55e 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .pricing-card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .pricing-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--accent);
+            box-shadow: 0 20px 40px -15px rgba(34, 197, 94, 0.2);
+        }
+
+        .pricing-card.featured {
+            border-color: var(--accent);
+            background: linear-gradient(180deg, rgba(34, 197, 94, 0.05) 0%, rgba(30, 41, 59, 0.5) 100%);
+        }
+
+        .pricing-card.featured::before {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border-radius: inherit;
+            padding: 1px;
+            background: linear-gradient(180deg, var(--accent), transparent);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        .toggle-bg {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+        }
+
+        .toggle-pill {
+            transition: all 0.3s ease;
+        }
+
+        .toggle-pill.active {
+            transform: translateX(100%);
+        }
+
+        .badge-premium {
+            background: linear-gradient(90deg, #f59e0b, #fbbf24);
+            color: #000;
+        }
+
+        .badge-popular {
+            background: linear-gradient(90deg, #22c55e, #4ade80);
+            color: #000;
+        }
+
+        /* Animations */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .animate-float {
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .grid-pattern {
+            background-image: radial-gradient(circle at 2px 2px, rgba(255,255,255,0.05) 1px, transparent 0);
+            background-size: 40px 40px;
+        }
+    </style>
+</head>
+<body class="grid-pattern">
+    <div class="max-w-7xl mx-auto px-6 py-24">
+        <!-- Header -->
+        <div class="text-center mb-16">
+            <h2 class="text-accent font-bold tracking-widest text-sm uppercase mb-4">Planos e Preços</h2>
+            <h1 class="text-5xl md:text-6xl font-black mb-6 tracking-tight">Escolha o seu <span class="gradient-text">Poder</span></h1>
+            <p class="text-slate-400 text-lg max-w-2xl mx-auto">
+                Infraestrutura de alta performance com entrega instantânea. 
+                Selecione o plano ideal para sua operação.
+            </p>
+
+            <!-- Toggle -->
+            <div class="mt-12 flex items-center justify-center gap-4">
+                <span id="monthly-label" class="text-sm font-bold text-slate-200">Mensal</span>
+                <button onclick="toggleBilling()" class="w-14 h-7 toggle-bg rounded-full p-1 flex items-center relative">
+                    <div id="toggle-circle" class="w-5 h-5 bg-white rounded-full shadow-lg transition-all duration-300"></div>
+                </button>
+                <div class="flex items-center gap-2">
+                    <span id="yearly-label" class="text-sm font-bold text-slate-400">Anual</span>
+                    <span class="text-[10px] bg-green-500/10 text-green-500 border border-green-500/20 px-2 py-0.5 rounded-full font-bold">ECONOMIZE 35%</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pricing Grid -->
+        <div class="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+            
+            <!-- IPv6 -->
+            <div class="pricing-card glass rounded-3xl p-8 flex flex-col group cursor-pointer" onclick="selectPlan('ipv6')">
+                <div class="mb-6 flex justify-between items-start">
+                    <div class="w-12 h-12 bg-green-500/10 rounded-2xl flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">🌐</div>
+                    <span class="text-[10px] font-bold tracking-widest uppercase text-slate-500">Starter</span>
+                </div>
+                <h3 class="text-2xl font-bold mb-2">Proxy IPv6</h3>
+                <p class="text-slate-400 text-sm mb-6 leading-relaxed">Perfeito para automação em larga escala com baixo custo.</p>
+                
+                <div class="mb-8">
+                    <div class="flex items-baseline gap-1">
+                        <span class="text-4xl font-black text-white" id="price-ipv6">R$ 29,90</span>
+                        <span class="text-slate-500 text-sm">/mês</span>
+                    </div>
+                    <p class="text-[10px] text-slate-500 mt-1" id="unit-ipv6">por unidade (mín. 10)</p>
+                </div>
+
+                <ul class="space-y-4 mb-8 flex-1">
+                    <li class="flex items-center gap-3 text-sm text-slate-300">
+                        <i class="fas fa-check text-accent text-xs"></i>
+                        Protocolos HTTP/S e SOCKS5
+                    </li>
+                    <li class="flex items-center gap-3 text-sm text-slate-300">
+                        <i class="fas fa-check text-accent text-xs"></i>
+                        Entrega Automática
+                    </li>
+                    <li class="flex items-center gap-3 text-sm text-slate-300 opacity-50">
+                        <i class="fas fa-times text-slate-500 text-xs"></i>
+                        Rotações Gratuitas
+                    </li>
+                </ul>
+
+                <button class="w-full py-4 rounded-2xl bg-slate-800 hover:bg-slate-700 font-bold transition-all border border-slate-700">
+                    Selecionar Plano
+                </button>
+            </div>
+
+            <!-- Facebook Ads Kit (FEATURED) -->
+            <div class="pricing-card glass featured rounded-3xl p-8 flex flex-col group relative overflow-hidden cursor-pointer" onclick="selectPlan('ipv6_fb')">
+                <div class="absolute top-0 right-0 p-4">
+                    <span class="badge-popular text-[10px] font-black px-3 py-1 rounded-bl-xl rounded-tr-xl">RECOMENDADO</span>
+                </div>
+                
+                <div class="mb-6 flex justify-between items-start">
+                    <div class="w-12 h-12 bg-green-500/20 rounded-2xl flex items-center justify-center text-2xl group-hover:scale-110 transition-transform shadow-lg shadow-green-500/20">🎯</div>
+                    <span class="text-[10px] font-bold tracking-widest uppercase text-accent">Exclusivo</span>
+                </div>
+                <h3 class="text-2xl font-bold mb-2">Kit Anunciante FB</h3>
+                <p class="text-slate-300 text-sm mb-6 leading-relaxed">O único plano com <span class="text-accent font-bold">10 trocas de IP gratuitas</span> por mês.</p>
+                
+                <div class="mb-8">
+                    <div class="flex items-baseline gap-2">
+                        <span class="text-sm line-through text-slate-500">R$ 179,90</span>
+                        <span class="text-4xl font-black text-white" id="price-ipv6_fb">R$ 79,90</span>
+                        <span class="text-slate-500 text-sm">/mês</span>
+                    </div>
+                    <p class="text-[10px] text-accent font-bold mt-1">KIT COMPLETO (1 Proxy + 10 Trocas)</p>
+                </div>
+
+                <ul class="space-y-4 mb-8 flex-1">
+                    <li class="flex items-center gap-3 text-sm text-slate-200">
+                        <i class="fas fa-check text-accent text-xs"></i>
+                        <strong>10 Rotações de IP Grátis</strong>
+                    </li>
+                    <li class="flex items-center gap-3 text-sm text-slate-200">
+                        <i class="fas fa-check text-accent text-xs"></i>
+                        Alta compatibilidade FB Ads
+                    </li>
+                    <li class="flex items-center gap-3 text-sm text-slate-200">
+                        <i class="fas fa-check text-accent text-xs"></i>
+                        Entrega Prioritária
+                    </li>
+                    <li class="flex items-center gap-3 text-sm text-slate-200">
+                        <i class="fas fa-check text-accent text-xs"></i>
+                        Suporte via WhatsApp
+                    </li>
+                </ul>
+
+                <button class="w-full py-4 rounded-2xl bg-accent text-black font-black hover:scale-105 transition-all shadow-xl shadow-green-500/30">
+                    Comprar Agora
+                </button>
+            </div>
+
+            <!-- ISP / IPv4 -->
+            <div class="pricing-card glass rounded-3xl p-8 flex flex-col group cursor-pointer" onclick="selectPlan('isp')">
+                <div class="mb-6 flex justify-between items-start">
+                    <div class="w-12 h-12 bg-yellow-500/10 rounded-2xl flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">🏢</div>
+                    <span class="text-[10px] font-bold tracking-widest uppercase text-yellow-500">Premium</span>
+                </div>
+                <h3 class="text-2xl font-bold mb-2">Proxy ISP / IPv4</h3>
+                <p class="text-slate-400 text-sm mb-6 leading-relaxed">IP de provedor residencial. Invisualizável para sites.</p>
+                
+                <div class="mb-8">
+                    <div class="flex items-baseline gap-1">
+                        <span class="text-4xl font-black text-white" id="price-isp">R$ 49,90</span>
+                        <span class="text-slate-500 text-sm">/mês</span>
+                    </div>
+                    <p class="text-[10px] text-slate-500 mt-1">IP Dedicado Exclusivo</p>
+                </div>
+
+                <ul class="space-y-4 mb-8 flex-1">
+                    <li class="flex items-center gap-3 text-sm text-slate-300">
+                        <i class="fas fa-check text-accent text-xs"></i>
+                        Velocidade de até 100Mbps
+                    </li>
+                    <li class="flex items-center gap-3 text-sm text-slate-300">
+                        <i class="fas fa-check text-accent text-xs"></i>
+                        99.9% de Uptime Garantido
+                    </li>
+                    <li class="flex items-center gap-3 text-sm text-slate-300">
+                        <i class="fas fa-check text-accent text-xs"></i>
+                        Uso ilimitado de banda
+                    </li>
+                </ul>
+
+                <button class="w-full py-4 rounded-2xl bg-slate-800 hover:bg-slate-700 font-bold transition-all border border-slate-700">
+                    Selecionar Plano
+                </button>
+            </div>
+
+        </div>
+
+        <!-- Comparison Table (Small) -->
+        <div class="mt-24 max-w-4xl mx-auto overflow-hidden rounded-3xl border border-slate-800 glass">
+            <table class="w-full text-left text-sm">
+                <thead class="bg-slate-900/50">
+                    <tr>
+                        <th class="p-6 font-bold text-slate-400">Funcionalidade</th>
+                        <th class="p-6 font-bold text-center">IPv6</th>
+                        <th class="p-6 font-bold text-center text-accent">Kit FB</th>
+                        <th class="p-6 font-bold text-center">ISP/IPv4</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800">
+                    <tr>
+                        <td class="p-6 text-slate-400">Protocolo SOCKS5</td>
+                        <td class="p-6 text-center"><i class="fas fa-check text-accent"></i></td>
+                        <td class="p-6 text-center"><i class="fas fa-check text-accent"></i></td>
+                        <td class="p-6 text-center"><i class="fas fa-check text-accent"></i></td>
+                    </tr>
+                    <tr>
+                        <td class="p-6 text-slate-400">Rotações Mensais</td>
+                        <td class="p-6 text-center text-slate-600">Pagas (R$ 1,99+)</td>
+                        <td class="p-6 text-center"><span class="bg-green-500/20 text-green-400 px-2 py-1 rounded text-[10px] font-bold">10 GRÁTIS</span></td>
+                        <td class="p-6 text-center text-slate-600">Pagas (R$ 5,99+)</td>
+                    </tr>
+                    <tr>
+                        <td class="p-6 text-slate-400">Troca de IP Instantânea</td>
+                        <td class="p-6 text-center"><i class="fas fa-check text-accent"></i></td>
+                        <td class="p-6 text-center"><i class="fas fa-check text-accent"></i></td>
+                        <td class="p-6 text-center"><i class="fas fa-check text-accent"></i></td>
+                    </tr>
+                    <tr>
+                        <td class="p-6 text-slate-400">IP Dedicado</td>
+                        <td class="p-6 text-center"><i class="fas fa-check text-accent"></i></td>
+                        <td class="p-6 text-center"><i class="fas fa-check text-accent"></i></td>
+                        <td class="p-6 text-center"><i class="fas fa-check text-accent"></i></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        let isYearly = false;
+
+        const prices = {
+            monthly: {
+                ipv6: "R$ 29,90",
+                ipv6_fb: "R$ 79,90",
+                isp: "R$ 49,90"
+            },
+            yearly: {
+                ipv6: "R$ 19,40",
+                ipv6_fb: "R$ 51,90",
+                isp: "R$ 32,40"
+            }
+        };
+
+        function toggleBilling() {
+            isYearly = !isYearly;
+            const circle = document.getElementById('toggle-circle');
+            const monthlyLabel = document.getElementById('monthly-label');
+            const yearlyLabel = document.getElementById('yearly-label');
+            
+            if (isYearly) {
+                circle.classList.add('translate-x-[26px]');
+                monthlyLabel.classList.replace('text-slate-200', 'text-slate-400');
+                yearlyLabel.classList.replace('text-slate-400', 'text-slate-200');
+                updatePrices('yearly');
+            } else {
+                circle.classList.remove('translate-x-[26px]');
+                monthlyLabel.classList.replace('text-slate-400', 'text-slate-200');
+                yearlyLabel.classList.replace('text-slate-200', 'text-slate-400');
+                updatePrices('monthly');
+            }
+        }
+
+        function updatePrices(mode) {
+            document.getElementById('price-ipv6').textContent = prices[mode].ipv6;
+            document.getElementById('price-ipv6_fb').textContent = prices[mode].ipv6_fb;
+            document.getElementById('price-isp').textContent = prices[mode].isp;
+        }
+
+        function selectPlan(type) {
+            console.log('Selected plan:', type);
+            // This is just a preview page
+            alert('Você selecionou o plano ' + type + '. No site real, isso abriria o checkout.');
+        }
+    </script>
+</body>
+</html>

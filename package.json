@@ -1,0 +1,26 @@
+{
+  "name": "fastproxy",
+  "version": "1.0.0",
+  "description": "FastProxy - Sistema de proxies HTTP",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.2",
+    "axios": "^1.6.0",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "express-rate-limit": "^7.1.0",
+    "helmet": "^7.2.0",
+    "jsonwebtoken": "^9.0.2",
+    "marked": "^5.1.2",
+    "mongoose": "^8.0.0",
+    "resend": "^6.10.0",
+    "stripe": "^22.0.1",
+    "validator": "^13.11.0"
+  }
+}

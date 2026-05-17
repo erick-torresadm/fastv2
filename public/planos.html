@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planos - FastProxy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0d1117',
+                        secondary: '#8b949e',
+                        accent: '#22c55e'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background: #0d1117; color: #fff; font-family: system-ui, -apple-system, sans-serif; }
+        .plan-card { transition: all 0.3s ease; }
+        .plan-card:hover { transform: translateY(-5px); box-shadow: 0 20px 40px rgba(34, 197, 94, 0.15); }
+        .gradient-border { background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%); padding: 2px; border-radius: 1.25rem; }
+        .type-btn { transition: all 0.2s ease; }
+        .type-btn:hover { transform: scale(1.02); }
+        .type-btn.active { transform: scale(1.05); }
+        .terms-content { max-height: 400px; overflow-y: auto; }
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- Header -->
+    <header class="border-b border-white/10">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <a href="/" class="flex items-center gap-3">
+                <img src="img/LOGO%20FAST%20PROXY.png" alt="FastProxy" class="h-9">
+            </a>
+            <nav class="flex items-center gap-6">
+                <a href="/" class="hover:text-accent transition">Início</a>
+                <a href="/planos.html" class="text-accent">Planos</a>
+                <a href="/tutoriais.html" class="hover:text-accent transition">Tutoriais</a>
+                <a href="/blog.html" class="hover:text-accent transition">Blog</a>
+                <div id="auth-nav"></div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="py-12 text-center">
+        <h1 class="text-4xl md:text-5xl font-bold mb-4">
+            Escolha seu <span class="text-accent">Plano Proxy</span>
+        </h1>
+        <p class="text-secondary text-lg max-w-2xl mx-auto">
+            Selecione o tipo de proxy ideal para sua necessidade
+        </p>
+    </section>
+
+    <!-- Type Selector -->
+    <section class="container mx-auto px-4 py-6">
+        <div class="flex flex-wrap justify-center gap-4">
+            <button onclick="selectType('ipv6')" id="btn-ipv6" class="type-btn active px-8 py-4 rounded-2xl border-2 border-accent bg-accent/20 flex items-center gap-3">
+                <span class="text-2xl">🌐</span>
+                <div class="text-left">
+                    <div class="font-bold">IPv6</div>
+                    <div class="text-xs text-secondary">R$ 29,90/mês</div>
+                </div>
+            </button>
+            <button onclick="selectType('ipv4')" id="btn-ipv4" class="type-btn px-8 py-4 rounded-2xl border-2 border-white/20 bg-white/5 flex items-center gap-3">
+                <span class="text-2xl">🖥️</span>
+                <div class="text-left">
+                    <div class="font-bold">IPv4</div>
+                    <div class="text-xs text-secondary">R$ 39,90/mês</div>
+                </div>
+            </button>
+            <button onclick="selectType('isp')" id="btn-isp" class="type-btn px-8 py-4 rounded-2xl border-2 border-white/20 bg-white/5 flex items-center gap-3 relative">
+                <span class="absolute -top-2 -right-2 bg-yellow-500 text-black text-xs px-2 py-0.5 rounded-full font-bold">PREMIUM</span>
+                <span class="text-2xl">🏢</span>
+                <div class="text-left">
+                    <div class="font-bold">ISP</div>
+                    <div class="text-xs text-secondary">R$ 49,90/mês</div>
+                </div>
+            </button>
+            <button onclick="selectType('mobile')" id="btn-mobile" class="type-btn px-8 py-4 rounded-2xl border-2 border-white/20 bg-white/5 flex items-center gap-3 relative">
+                <span class="absolute -top-2 -right-2 bg-purple-500 text-white text-xs px-2 py-0.5 rounded-full font-bold">ESPECIAL</span>
+                <span class="text-2xl">📱</span>
+                <div class="text-left">
+                    <div class="font-bold">Mobile 4G/5G</div>
+                    <div class="text-xs text-secondary">R$ 79,90/mês</div>
+                </div>
+            </button>
+        </div>
+    </section>
+
+    <!-- Type Description -->
+    <section class="container mx-auto px-4 py-4 text-center">
+        <div id="type-description" class="text-secondary max-w-2xl mx-auto">
+            <p>Melhor custo-benefício para automação e scraping. Mínimo 10 unidades.</p>
+        </div>
+    </section>
+
+    <!-- Plans Grid -->
+    <section class="container mx-auto px-4 py-8">
+        <div id="plans-grid" class="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+            <!-- Plans will be loaded here -->
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section class="container mx-auto px-4 py-12">
+        <div class="grid md:grid-cols-3 gap-8 max-w-4xl mx-auto">
+            <div class="text-center p-6 rounded-2xl bg-white/5">
+                <i class="fas fa-bolt text-4xl text-accent mb-4"></i>
+                <h3 class="text-xl font-bold mb-2">Alta Velocidade</h3>
+                <p class="text-secondary">Proxies otimizados para máxima performance.</p>
+            </div>
+            <div class="text-center p-6 rounded-2xl bg-white/5">
+                <i class="fas fa-shield-alt text-4xl text-accent mb-4"></i>
+                <h3 class="text-xl font-bold mb-2">99.9% Uptime</h3>
+                <p class="text-secondary">Infraestrutura redundante para disponibilidade.</p>
+            </div>
+            <div class="text-center p-6 rounded-2xl bg-white/5">
+                <i class="fas fa-headset text-4xl text-accent mb-4"></i>
+                <h3 class="text-xl font-bold mb-2">Suporte 24/7</h3>
+                <p class="text-secondary">Equipe técnica disponível sempre.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Other Countries Button -->
+    <section class="container mx-auto px-4 py-8 text-center">
+        <button onclick="openCountriesModal()" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-white/20 hover:border-accent hover:bg-accent/10 transition text-secondary hover:text-white">
+            <i class="fas fa-globe"></i>
+            <span>Procurando proxies de outros países?</span>
+            <span class="text-xs text-accent">Ver opções →</span>
+        </button>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/10 py-8">
+        <div class="container mx-auto px-4 text-center text-secondary">
+            <p>&copy; 2026 FastProxy. Todos os direitos reservados.</p>
+        </div>
+    </footer>
+
+    <!-- Other Countries Modal -->
+    <div id="countries-modal" class="fixed inset-0 z-[100] hidden">
+        <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" onclick="closeCountriesModal()"></div>
+        <div class="absolute inset-0 flex items-center justify-center p-4 pointer-events-none">
+            <div class="bg-[#0d1117] border border-white/20 rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden pointer-events-auto">
+                <div class="p-6 border-b border-white/10">
+                    <h2 class="text-xl font-bold text-white flex items-center gap-3">
+                        <i class="fas fa-globe text-accent"></i>
+                        Proxies de Outros Países
+                    </h2>
+                    <p class="text-secondary text-sm mt-2">Escolha o país, tipo, quantidade e período</p>
+                </div>
+                
+                <div class="p-6 overflow-y-auto max-h-[60vh]">
+                    <!-- Step 1: Select Country -->
+                    <div id="country-step-1" class="mb-6">
+                        <h3 class="font-bold text-white mb-4 flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full bg-accent text-black flex items-center justify-center text-sm font-bold">1</span>
+                            Selecione o país
+                        </h3>
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                            <button onclick="selectCountry('us', '🇺🇸 Estados Unidos', 2.50)" class="country-btn p-3 rounded-xl border border-white/20 hover:border-accent hover:bg-accent/10 transition text-left">
+                                <div class="text-xl mb-1">🇺🇸</div>
+                                <div class="font-bold text-sm">Estados Unidos</div>
+                                <div class="text-xs text-secondary">HTTP/SOCKS5</div>
+                            </button>
+                            <button onclick="selectCountry('de', '🇩🇪 Alemanha', 2.80)" class="country-btn p-3 rounded-xl border border-white/20 hover:border-accent hover:bg-accent/10 transition text-left">
+                                <div class="text-xl mb-1">🇩🇪</div>
+                                <div class="font-bold text-sm">Alemanha</div>
+                                <div class="text-xs text-secondary">HTTP/SOCKS5</div>
+                            </button>
+                            <button onclick="selectCountry('uk', '🇬🇧 Reino Unido', 3.00)" class="country-btn p-3 rounded-xl border border-white/20 hover:border-accent hover:bg-accent/10 transition text-left">
+                                <div class="text-xl mb-1">🇬🇧</div>
+                                <div class="font-bold text-sm">Reino Unido</div>
+                                <div class="text-xs text-secondary">HTTP/SOCKS5</div>
+                            </button>
+                            <button onclick="selectCountry('fr', '🇫🇷 França', 2.70)" class="country-btn p-3 rounded-xl border border-white/20 hover:border-accent hover:bg-accent/10 transition text-left">
+                                <div class="text-xl mb-1">🇫🇷</div>
+                                <div class="font-bold text-sm">França</div>
+                                <div class="text-xs text-secondary">HTTP/SOCKS5</div>
+                            </button>
+                            <button onclick="selectCountry('nl', '🇳🇱 Holanda', 2.90)" class="country-btn p-3 rounded-xl border border-white/20 hover:border-accent hover:bg-accent/10 transition text-left">
+                                <div class="text-xl mb-1">🇳🇱</div>
+                                <div class="font-bold text-sm">Holanda</div>
+                                <div class="text-xs text-secondary">HTTP/SOCKS5</div>
+                            </button>
+                            <button onclick="selectCountry('br', '🇧🇷 Brasil', 1.80)" class="country-btn p-3 rounded-xl border border-white/20 hover:border-accent hover:bg-accent/10 transition text-left">
+                                <div class="text-xl mb-1">🇧🇷</div>
+                                <div class="font-bold text-sm">Brasil</div>
+                                <div class="text-xs text-secondary">HTTP/SOCKS5</div>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 2: Select Type -->
+                    <div id="country-step-2" class="mb-6 hidden">
+                        <h3 class="font-bold text-white mb-4 flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full bg-accent text-black flex items-center justify-center text-sm font-bold">2</span>
+                            Selecione o tipo de proxy
+                        </h3>
+                        <div class="grid grid-cols-2 gap-3">
+                            <button onclick="selectIntlType('ipv4')" class="intl-type-btn p-4 rounded-xl border border-white/20 hover:border-accent hover:bg-accent/10 transition text-left">
+                                <div class="text-2xl mb-2">🖥️</div>
+                                <div class="font-bold">IPv4</div>
+                                <div class="text-xs text-secondary">Individual, alta compatibilidade</div>
+                                <div class="text-sm text-accent mt-1">R$ 39,90/mês</div>
+                            </button>
+                            <button onclick="selectIntlType('isp')" class="intl-type-btn p-4 rounded-xl border border-white/20 hover:border-accent hover:bg-accent/10 transition text-left">
+                                <div class="text-2xl mb-2">🏢</div>
+                                <div class="font-bold">ISP</div>
+                                <div class="text-xs text-secondary">IP de provedor dedicado</div>
+                                <div class="text-sm text-accent mt-1">R$ 49,90/mês</div>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 3: Quantity and Period -->
+                    <div id="country-step-3" class="hidden">
+                        <h3 class="font-bold text-white mb-4 flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full bg-accent text-black flex items-center justify-center text-sm font-bold">3</span>
+                            Quantidade e Período
+                        </h3>
+                        
+                        <div class="bg-accent/10 border border-accent/30 rounded-xl p-4 mb-4">
+                            <p class="text-sm text-secondary">Configuração selecionada:</p>
+                            <p class="font-bold text-accent" id="intl-summary">-</p>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm text-secondary mb-2">Quantidade de Proxies</label>
+                                <div class="flex items-center justify-center gap-4">
+                                    <button onclick="changeIntlQty(-1)" class="w-10 h-10 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-lg">-</button>
+                                    <input type="number" id="intl-quantity" min="1" value="1"
+                                        class="w-20 text-center py-2 rounded-lg bg-white/10 border border-white/20 text-white text-lg font-bold"
+                                        onchange="updateIntlPrice()">
+                                    <button onclick="changeIntlQty(1)" class="w-10 h-10 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-lg">+</button>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm text-secondary mb-2">Período</label>
+                                <div class="grid grid-cols-4 gap-2">
+                                    <button onclick="selectIntlPeriod('1m', 0)" class="intl-period-btn p-3 rounded-xl border border-white/20 hover:border-accent text-sm" id="period-1m">
+                                        1 Mês
+                                    </button>
+                                    <button onclick="selectIntlPeriod('3m', 0.15)" class="intl-period-btn p-3 rounded-xl border border-white/20 hover:border-accent text-sm" id="period-3m">
+                                        3 Meses<br><span class="text-xs text-green-400">-15%</span>
+                                    </button>
+                                    <button onclick="selectIntlPeriod('6m', 0.25)" class="intl-period-btn p-3 rounded-xl border border-white/20 hover:border-accent text-sm" id="period-6m">
+                                        6 Meses<br><span class="text-xs text-green-400">-25%</span>
+                                    </button>
+                                    <button onclick="selectIntlPeriod('12m', 0.35)" class="intl-period-btn p-3 rounded-xl border border-white/20 hover:border-accent text-sm" id="period-12m">
+                                        12 Meses<br><span class="text-xs text-green-400">-35%</span>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-white/5 rounded-xl p-4">
+                                <div class="flex justify-between mb-2">
+                                    <span class="text-secondary">Preço por proxy:</span>
+                                    <span id="intl-price-per-proxy" class="font-bold">R$ 0,00</span>
+                                </div>
+                                <div class="flex justify-between mb-2 text-sm">
+                                    <span class="text-secondary">Desconto:</span>
+                                    <span id="intl-discount" class="text-green-400">-R$ 0,00</span>
+                                </div>
+                                <div class="flex justify-between text-xl font-bold border-t border-white/10 pt-2 mt-2">
+                                    <span>Total:</span>
+                                    <span id="intl-total" class="text-accent">R$ 0,00</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="p-6 border-t border-white/10">
+                    <div class="flex gap-4">
+                        <button onclick="closeCountriesModal()" class="flex-1 py-3 rounded-xl border border-white/20 text-white hover:bg-white/10 transition">
+                            Fechar
+                        </button>
+                        <button onclick="buyIntlProxy()" id="buy-intl-btn" class="flex-1 py-3 rounded-xl bg-accent text-black font-bold hover:bg-green-600 transition disabled:opacity-50" disabled>
+                            <i class="fas fa-shopping-cart mr-2"></i>Finalizar Compra
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rewards Section -->
+    <div id="rewards-banner" class="hidden fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:w-80 z-50">
+        <div class="bg-gradient-to-r from-yellow-500 to-orange-500 rounded-xl p-4 shadow-2xl">
+            <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-2">
+                    <i class="fas fa-gift text-xl"></i>
+                    <span class="font-bold text-black">Você tem <span id="reward-points-display">0</span> pontos!</span>
+                </div>
+                <button onclick="hideRewardsBanner()" class="text-black/60 hover:text-black">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <p class="text-sm text-black/80 mb-3">Troque seus pontos por cupons de desconto!</p>
+            <button onclick="openRewardsModal()" class="w-full py-2 rounded-lg bg-black text-white font-semibold hover:bg-gray-800 transition text-sm">
+                Ver Recompensas
+            </button>
+        </div>
+    </div>
+
+    <!-- Rewards Modal -->
+    <div id="rewards-modal" class="fixed inset-0 z-[100] hidden">
+        <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" onclick="closeRewardsModal()"></div>
+        <div class="absolute inset-0 flex items-center justify-center p-4 pointer-events-none">
+            <div class="bg-[#0d1117] border border-white/20 rounded-2xl w-full max-w-md pointer-events-auto">
+                <div class="p-6 border-b border-white/10">
+                    <h2 class="text-xl font-bold text-white flex items-center gap-3">
+                        <i class="fas fa-gift text-yellow-500"></i>
+                        Programa de Recompensas
+                    </h2>
+                </div>
+                
+                <div class="p-6">
+                    <div class="bg-gradient-to-r from-yellow-500/20 to-orange-500/20 rounded-xl p-6 text-center mb-6 border border-yellow-500/30">
+                        <div class="text-4xl font-bold text-yellow-500" id="modal-total-points">0</div>
+                        <div class="text-sm text-secondary">pontos disponíveis</div>
+                        <div class="text-sm text-secondary mt-2">1 ponto = R$ 0,10 de desconto</div>
+                        <div class="text-xs text-accent mt-1">Valor disponível: R$ <span id="modal-points-value">0,00</span></div>
+                    </div>
+                    
+                    <div class="space-y-3 mb-6">
+                        <h3 class="font-bold text-white">Como funciona:</h3>
+                        <div class="flex items-start gap-3 text-sm text-gray-300">
+                            <i class="fas fa-shopping-cart text-accent mt-1"></i>
+                            <span>Ganhe 1 ponto para cada R$ 1 gasto em compras</span>
+                        </div>
+                        <div class="flex items-start gap-3 text-sm text-gray-300">
+                            <i class="fas fa-gift text-accent mt-1"></i>
+                            <span>Acumule pontos e troque por cupons de desconto</span>
+                        </div>
+                        <div class="flex items-start gap-3 text-sm text-gray-300">
+                            <i class="fas fa-clock text-accent mt-1"></i>
+                            <span>Mínimo de 100 pontos para resgate</span>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white/5 rounded-xl p-4 mb-4">
+                        <h4 class="font-bold text-white mb-3">Trocar pontos:</h4>
+                        <div class="flex gap-2">
+                            <input type="number" id="redeem-points" min="100" placeholder="Min: 100 pontos"
+                                class="flex-1 px-4 py-2 rounded-lg bg-white/10 border border-white/20 text-white focus:border-accent focus:outline-none text-sm">
+                            <button onclick="redeemPoints()" class="px-4 py-2 rounded-lg bg-yellow-500 text-black font-bold hover:bg-yellow-600 transition text-sm">
+                                Resgatar
+                            </button>
+                        </div>
+                        <p class="text-xs text-secondary mt-2">Cada 100 pontos = R$ 1,00 de desconto</p>
+                    </div>
+                    
+                    <div id="coupon-generated" class="hidden bg-green-500/20 border border-green-500/30 rounded-xl p-4 mb-4">
+                        <p class="text-green-400 font-bold mb-2">Cupom gerado!</p>
+                        <div class="flex items-center justify-between bg-black/30 rounded-lg p-3">
+                            <span id="generated-coupon-code" class="font-mono font-bold text-white">-</span>
+                            <button onclick="copyCoupon()" class="text-accent hover:text-green-400">
+                                <i class="fas fa-copy"></i> Copiar
+                            </button>
+                        </div>
+                        <p class="text-xs text-secondary mt-2">Válido por 30 dias</p>
+                    </div>
+                </div>
+                
+                <div class="p-6 border-t border-white/10">
+                    <button onclick="closeRewardsModal()" class="w-full py-3 rounded-xl bg-white/10 text-white hover:bg-white/20 transition">
+                        Fechar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-4 right-4 px-6 py-3 rounded-xl bg-accent text-black font-semibold hidden z-50"></div>
+
+    <!-- Terms Modal -->
+    <div id="terms-modal" class="fixed inset-0 z-[100] hidden">
+        <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" onclick="closeTermsModal()"></div>
+        <div class="absolute inset-0 flex items-center justify-center p-4 pointer-events-none">
+            <div class="bg-[#0d1117] border border-white/20 rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden pointer-events-auto">
+                <div class="p-6 border-b border-white/10">
+                    <h2 class="text-2xl font-bold text-white flex items-center gap-3">
+                        <i class="fas fa-file-contract text-accent"></i>
+                        Termos de Uso e Política de Privacidade
+                    </h2>
+                    <p class="text-secondary text-sm mt-2">Leia atentamente antes de continuar com a compra</p>
+                </div>
+                
+                <div class="terms-content p-6 text-sm text-gray-300 space-y-4">
+                    <div>
+                        <h3 class="font-bold text-white text-lg mb-2">1. Aceitação dos Termos</h3>
+                        <p>Ao utilizar os serviços da FastProxy, você concorda com estes termos de uso. Se você não concordar com qualquer parte destes termos, não deve utilizar nossos serviços.</p>
+                    </div>
+                    
+                    <div>
+                        <h3 class="font-bold text-white text-lg mb-2">2. Descrição do Serviço</h3>
+                        <p>A FastProxy oferece serviços de proxy HTTP/SOCKS5 para navegação anônima, automação e scraping. Nossos proxies são operando exclusivamente no território brasileiro.</p>
+                    </div>
+                    
+                    <div>
+                        <h3 class="font-bold text-white text-lg mb-2">3. Uso Responsável</h3>
+                        <p><strong class="text-yellow-400">Você é o único responsável pelo uso que fizer dos proxies.</strong></p>
+                        <p class="mt-2">É proibido utilizar nossos proxies para:</p>
+                        <ul class="list-disc list-inside mt-2 space-y-1">
+                            <li>Atividades ilegais de qualquer natureza</li>
+                            <li>Spam e envio de emails não solicitados</li>
+                            <li>Ataques DDoS ou hacking</li>
+                            <li>Phishing ou fraudes</li>
+                            <li>Violação de direitos autorais</li>
+                            <li>Qualquer atividade que viole leis brasileiras ou internacionais</li>
+                        </ul>
+                    </div>
+                    
+                    <div>
+                        <h3 class="font-bold text-white text-lg mb-2">4. Conformidade com o Marco Civil da Internet (Lei 12.965/2014)</h3>
+                        <p>Nós mantemos registros de logs de acesso e atribuição conforme exigido pela legislação brasileira. Estes registros são mantidos por 1 ano conforme determina a lei.</p>
+                        <p class="mt-2">Ao aceitar estes termos, você reconhece que:</p>
+                        <ul class="list-disc list-inside mt-2 space-y-1">
+                            <li>Seus dados de acesso podem ser solicitados por autoridades legais</li>
+                            <li>Você é responsável por manter seus dados de acesso seguros</li>
+                            <li>Você deve utilizar os serviços apenas para fins lícitos</li>
+                        </ul>
+                    </div>
+                    
+                    <div>
+                        <h3 class="font-bold text-white text-lg mb-2">5. Política de Privacidade</h3>
+                        <p>Coletamos e armazenamos os seguintes dados:</p>
+                        <ul class="list-disc list-inside mt-2 space-y-1">
+                            <li>Dados pessoais (nome, email, CPF, telefone)</li>
+                            <li>Endereço IP de acesso</li>
+                            <li>Logs de uso dos proxies</li>
+                            <li>Histórico de compras</li>
+                        </ul>
+                        <p class="mt-2">Seus dados são protegidos e não são vendidos a terceiros, exceto quando exigido por lei.</p>
+                    </div>
+                    
+                    <div>
+                        <h3 class="font-bold text-white text-lg mb-2">6. Garantia e Reembolso</h3>
+                        <p>Oferecemos reposição gratuita de proxies com defeito. Reembolsos são analisados caso a caso e podem ser concedidos dentro de 7 dias da compra, mediante avaliação.</p>
+                    </div>
+                    
+                    <div>
+                        <h3 class="font-bold text-white text-lg mb-2">7. Limitação de Responsabilidade</h3>
+                        <p><strong class="text-red-400">A FastProxy não se responsabiliza por atividades ilegais praticadas pelo usuário.</strong> Você é o único responsável pelo uso que fizer dos proxies. Qualquer consequência legal decorrente do uso indevido é de inteira responsabilidade do cliente.</p>
+                    </div>
+                    
+                    <div class="bg-yellow-500/20 border border-yellow-500/50 rounded-lg p-4 mt-6">
+                        <p class="text-yellow-300 font-semibold flex items-start gap-2">
+                            <i class="fas fa-exclamation-triangle mt-1"></i>
+                            <span>Importante: Ao clicar em "Aceito e Continuar", você confirma que leu, compreendeu e aceita integralmente estes termos. Você assume total responsabilidade pelo uso que fizer dos nossos serviços.</span>
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="p-6 border-t border-white/10 bg-[#0d1117]">
+                    <label class="flex items-start gap-3 cursor-pointer mb-4">
+                        <input type="checkbox" id="terms-checkbox" onchange="toggleTermsCheckbox()" class="mt-1 w-5 h-5 accent-green-500 cursor-pointer">
+                        <span class="text-sm text-gray-300">Li e aceito integralmente os Termos de Uso e a Política de Privacidade acima. <span class="text-red-400">Estou ciente de que sou o único responsável pelo uso que fizer dos proxies.</span></span>
+                    </label>
+                    
+                    <div class="flex gap-4">
+                        <button onclick="closeTermsModal()" class="flex-1 py-3 rounded-xl border border-white/20 text-white hover:bg-white/10 transition">
+                            Cancelar
+                        </button>
+                        <button onclick="acceptTermsAndContinue()" id="continue-btn" class="flex-1 py-3 rounded-xl bg-accent text-black font-bold hover:bg-green-600 transition disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                            Aceito e Continuar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Buyer Info Modal -->
+    <div id="buyer-modal" class="fixed inset-0 z-[110] hidden">
+        <div class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
+        <div class="absolute inset-0 flex items-center justify-center p-4 pointer-events-none">
+            <div class="bg-[#0d1117] border border-white/20 rounded-2xl w-full max-w-md pointer-events-auto">
+                <div class="p-6 border-b border-white/10">
+                    <h2 class="text-xl font-bold text-white flex items-center gap-3">
+                        <i class="fas fa-user text-accent"></i>
+                        Dados do Comprador
+                    </h2>
+                </div>
+                
+                <form id="buyer-form" class="p-6 space-y-4">
+                    <input type="hidden" id="buyer-type" value="">
+                    <input type="hidden" id="buyer-period" value="">
+                    <input type="hidden" id="buyer-quantity" value="">
+                    
+                    <div>
+                        <label class="block text-sm text-secondary mb-2">Nome Completo *</label>
+                        <input type="text" id="buyer-name" required
+                            class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder-secondary focus:border-accent focus:outline-none"
+                            placeholder="Seu nome completo">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm text-secondary mb-2">CPF/CNPJ *</label>
+                        <input type="text" id="buyer-document" required
+                            class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder-secondary focus:border-accent focus:outline-none"
+                            placeholder="000.000.000-00">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm text-secondary mb-2">WhatsApp *</label>
+                        <input type="tel" id="buyer-whatsapp" required
+                            class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder-secondary focus:border-accent focus:outline-none"
+                            placeholder="(11) 99999-9999">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm text-secondary mb-2">Endereço (Cidade - UF)</label>
+                        <input type="text" id="buyer-address"
+                            class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder-secondary focus:border-accent focus:outline-none"
+                            placeholder="São Paulo - SP">
+                    </div>
+
+                    <!-- Coupon field -->
+                    <div>
+                        <label class="block text-sm text-secondary mb-2">Cupom de Desconto (opcional)</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="planos-coupon" placeholder="Ex: DESCONTO25"
+                                class="flex-1 px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder-secondary focus:border-accent focus:outline-none uppercase tracking-widest"
+                                style="letter-spacing:0.08em"
+                                oninput="this.value=this.value.toUpperCase()"
+                                onkeydown="if(event.key==='Enter'){event.preventDefault();applyPlanosCoupon();}">
+                            <button type="button" id="planos-coupon-btn" onclick="applyPlanosCoupon()"
+                                class="px-4 py-3 rounded-xl text-sm font-semibold border border-white/20 text-secondary hover:bg-white/10 transition whitespace-nowrap">
+                                Aplicar
+                            </button>
+                        </div>
+                        <div id="planos-coupon-feedback" class="hidden mt-2 text-sm px-3 py-2 rounded-lg"></div>
+                    </div>
+
+                    <div class="flex gap-4 pt-4">
+                        <button type="button" onclick="backToTerms()" class="flex-1 py-3 rounded-xl border border-white/20 text-white hover:bg-white/10 transition">
+                            Voltar
+                        </button>
+                        <button type="submit" class="flex-1 py-3 rounded-xl bg-accent text-black font-bold hover:bg-green-600 transition">
+                            <i class="fas fa-credit-card mr-2"></i>Finalizar Compra
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = '';
+        let currentType = 'ipv6';
+        let pendingPurchase = null;
+        let buyerInfo = null;
+        let planosCouponCode = null;
+        let planosCouponDiscount = 0;
+
+        async function applyPlanosCoupon() {
+            const code = (document.getElementById('planos-coupon').value || '').trim().toUpperCase();
+            const feedback = document.getElementById('planos-coupon-feedback');
+            const btn = document.getElementById('planos-coupon-btn');
+
+            if (!code) { showPlanosCouponFeedback('Informe o código', false); return; }
+            if (planosCouponCode === code) { showPlanosCouponFeedback(`Cupom "${code}" já aplicado`, true); return; }
+
+            btn.textContent = '...';
+            btn.disabled = true;
+
+            try {
+                const r = await fetch('/api/coupons/validate-public', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ code, orderValue: pendingPurchase?.price || 0, email: null })
+                    // planos.html is authenticated — scope check happens server-side via user_id
+                });
+                const d = await r.json();
+                if (d.success) {
+                    planosCouponCode = d.coupon.code;
+                    planosCouponDiscount = d.coupon.discount;
+                    const isFirstOnly = d.coupon.scope === 'first_only';
+                    showPlanosCouponFeedback(`✓ ${d.message}`, true, isFirstOnly);
+                    const input = document.getElementById('planos-coupon');
+                    input.readOnly = true;
+                    input.style.borderColor = 'rgb(34,197,94)';
+                    btn.textContent = '✕';
+                    btn.disabled = false;
+                    btn.onclick = removePlanosCoupon;
+                    btn.style.color = 'rgb(239,68,68)';
+                } else {
+                    planosCouponCode = null; planosCouponDiscount = 0;
+                    showPlanosCouponFeedback(d.message, false);
+                    btn.textContent = 'Aplicar'; btn.disabled = false;
+                }
+            } catch (e) {
+                showPlanosCouponFeedback('Erro ao validar', false);
+                btn.textContent = 'Aplicar'; btn.disabled = false;
+            }
+        }
+
+        function removePlanosCoupon() {
+            planosCouponCode = null; planosCouponDiscount = 0;
+            const input = document.getElementById('planos-coupon');
+            input.value = ''; input.readOnly = false; input.style.borderColor = '';
+            const btn = document.getElementById('planos-coupon-btn');
+            btn.textContent = 'Aplicar'; btn.disabled = false;
+            btn.onclick = applyPlanosCoupon; btn.style.color = '';
+            document.getElementById('planos-coupon-feedback').classList.add('hidden');
+        }
+
+        function showPlanosCouponFeedback(msg, ok, showFirstOnlyWarning = false) {
+            const el = document.getElementById('planos-coupon-feedback');
+            el.classList.remove('hidden');
+            el.style.background = ok ? 'rgba(34,197,94,.15)' : 'rgba(239,68,68,.15)';
+            el.style.color = ok ? 'rgb(34,197,94)' : 'rgb(239,68,68)';
+            if (showFirstOnlyWarning) {
+                el.innerHTML = `<div>${msg}</div>
+                    <div style="margin-top:6px;padding:8px 10px;border-radius:8px;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.3);color:#fbbf24;font-size:0.78rem;line-height:1.45">
+                        ⚠️ <strong>Desconto válido apenas no 1º mês.</strong> A partir do 2º mês você pagará o valor normal do plano.
+                    </div>`;
+            } else {
+                el.textContent = msg;
+            }
+        }
+        
+        const PRICING = {
+            ipv6: {
+                name: 'IPv6',
+                description: 'Melhor custo-benefício para automação e scraping. Mínimo 10 unidades.',
+                minQty: 10,
+                sellPrice: 29.90,
+                icon: '🌐',
+                tag: 'POPULAR',
+                tagColor: 'bg-accent text-black',
+                autoDelivery: false // IPv6 não usa entrega automática
+            },
+            ipv4: {
+                name: 'IPv4',
+                description: 'Alta compatibilidade com todos os sites. IP individual.',
+                minQty: 1,
+                sellPrice: 39.90,
+                icon: '🖥️',
+                tag: null,
+                tagColor: '',
+                autoDelivery: true
+            },
+            isp: {
+                name: 'ISP',
+                description: 'IP de provedor dedicado. Mistura datacenter + residencial.',
+                minQty: 1,
+                sellPrice: 49.90,
+                icon: '🏢',
+                tag: 'PREMIUM',
+                tagColor: 'bg-yellow-500 text-black',
+                autoDelivery: true
+            },
+            mobile: {
+                name: 'Mobile 4G/5G',
+                description: 'Para apps e redes sociais que exigem IP mobile.',
+                minQty: 1,
+                sellPrice: 79.90,
+                icon: '📱',
+                tag: 'ESPECIAL',
+                tagColor: 'bg-purple-500 text-white',
+                autoDelivery: true
+            }
+        };
+
+        const PERIODS = [
+            { id: '1m', name: '1 Mês', months: 1, discount: 0 },
+            { id: '6m', name: '6 Meses', months: 6, discount: 0.08 },
+            { id: '12m', name: '12 Meses', months: 12, discount: 0.08 }
+        ];
+
+        function selectType(type) {
+            currentType = type;
+            
+            document.querySelectorAll('.type-btn').forEach(btn => {
+                btn.classList.remove('active', 'border-accent', 'bg-accent/20');
+                btn.classList.add('border-white/20', 'bg-white/5');
+            });
+            
+            const activeBtn = document.getElementById(`btn-${type}`);
+            activeBtn.classList.remove('border-white/20', 'bg-white/5');
+            activeBtn.classList.add('active', 'border-accent', 'bg-accent/20');
+            
+            document.getElementById('type-description').innerHTML = `<p>${PRICING[type].description}</p>`;
+            
+            loadPlans();
+        }
+
+        function loadPlans() {
+            const info = PRICING[currentType];
+            const grid = document.getElementById('plans-grid');
+            const basePrice = info.sellPrice;
+            
+            grid.innerHTML = PERIODS.map((period, index) => {
+                const discount = period.discount;
+                const isPopular = index === 1;
+                const badgeText = discount > 0 ? `-${Math.round(discount * 100)}%` : null;
+                const totalForPeriod = basePrice * period.months;
+                const discountedTotal = totalForPeriod * (1 - discount);
+                
+                return `
+                    <div class="plan-card ${isPopular ? 'gradient-border' : ''} p-1 rounded-2xl" id="plan-${period.id}">
+                        <div class="bg-primary rounded-xl p-6 h-full text-center relative">
+                            ${badgeText ? `<span class="absolute top-4 right-4 ${info.tagColor} text-xs px-2 py-1 rounded-full font-bold">${badgeText}</span>` : ''}
+                            ${isPopular ? `<span class="absolute top-4 left-4 bg-accent text-black text-xs px-2 py-1 rounded-full font-bold">RECOMENDADO</span>` : ''}
+                            
+                            <div class="text-3xl mb-2">${info.icon}</div>
+                            <h3 class="text-2xl font-bold mb-1">${period.name}</h3>
+                            <p class="text-secondary text-sm mb-4">${info.name}</p>
+                            
+                            <div class="mb-2">
+                                <span class="text-3xl font-bold text-accent">R$ ${basePrice.toFixed(2).replace('.', ',')}</span>
+                                <span class="text-secondary text-sm block">por proxy</span>
+                            </div>
+                            
+                            <div class="text-sm text-secondary mb-4">
+                                <span id="period-total-${period.id}">${period.months}x R$ ${basePrice.toFixed(2).replace('.', ',')} = R$ ${totalForPeriod.toFixed(2).replace('.', ',')}</span>
+                                ${discount > 0 ? `<br><span class="text-accent">com ${Math.round(discount * 100)}% OFF: R$ ${discountedTotal.toFixed(2).replace('.', ',')}</span>` : ''}
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label class="text-sm text-secondary block mb-2">Quantidade</label>
+                                <div class="flex items-center justify-center gap-2">
+                                    <button onclick="changeQty('${period.id}', -1)" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-lg">-</button>
+                                    <input type="number" id="qty-${period.id}" value="${info.minQty}" min="${info.minQty}" max="100" 
+                                        class="w-16 text-center py-2 rounded-lg bg-white/10 border border-white/20 text-white text-lg font-bold"
+                                        onchange="updatePlanPrice('${period.id}', ${basePrice}, ${period.months}, ${discount})">
+                                    <button onclick="changeQty('${period.id}', 1)" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-lg">+</button>
+                                </div>
+                            </div>
+                            
+                            <div class="text-lg font-bold mb-2 border-t border-white/10 pt-4">
+                                <span class="text-secondary">Total:</span> 
+                                <span id="total-${period.id}" class="text-accent">R$ ${discountedTotal.toFixed(2).replace('.', ',')}</span>
+                            </div>
+                            
+                            <p class="text-xs text-secondary mb-4">
+                                ${info.minQty > 1 ? `Mínimo: ${info.minQty} proxies` : 'Por proxy'} • ${period.name}
+                            </p>
+                            
+                            <ul class="text-sm text-secondary mb-6 space-y-2 text-left">
+                                <li><i class="fas fa-check text-accent mr-2"></i>Alta velocidade</li>
+                                <li><i class="fas fa-check text-accent mr-2"></i>Suporte 24/7</li>
+                                <li><i class="fas fa-check text-accent mr-2"></i>IP do Brasil 🇧🇷</li>
+                                <li><i class="fas fa-check text-accent mr-2"></i>${info.autoDelivery ? 'Entrega automática' : 'Ativação manual'}</li>
+                            </ul>
+                            
+                            <button onclick="startPurchase('${currentType}', '${period.id}', ${period.months})" 
+                                class="w-full py-3 rounded-xl ${isPopular ? 'bg-accent hover:bg-green-600' : 'bg-white/10 hover:bg-white/20'} text-${isPopular ? 'black' : 'white'} font-bold transition">
+                                <i class="fas fa-shopping-cart mr-2"></i>Comprar Agora
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            // Initialize prices
+            PERIODS.forEach(period => {
+                updatePlanPrice(period.id, basePrice, period.months, period.discount);
+            });
+        }
+
+        function changeQty(periodId, delta) {
+            const input = document.getElementById(`qty-${periodId}`);
+            const period = PERIODS.find(p => p.id === periodId);
+            const info = PRICING[currentType];
+            const newVal = Math.max(parseInt(input.min), parseInt(input.value) + delta);
+            input.value = newVal;
+            
+            updatePlanPrice(periodId, info.sellPrice, period.months, period.discount);
+        }
+
+        function updatePlanPrice(periodId, basePrice, months, discount) {
+            const qty = parseInt(document.getElementById(`qty-${periodId}`).value) || 1;
+            const totalForPeriod = basePrice * months;
+            const subtotal = totalForPeriod * qty;
+            const discountAmount = subtotal * discount;
+            const finalTotal = subtotal - discountAmount;
+            
+            document.getElementById(`total-${periodId}`).textContent = `R$ ${finalTotal.toFixed(2).replace('.', ',')}`;
+        }
+
+        function startPurchase(type, period, months) {
+            const quantity = parseInt(document.getElementById(`qty-${period}`).value) || 1;
+            pendingPurchase = { type, period, quantity, months };
+            openTermsModal();
+        }
+
+        function openTermsModal() {
+            document.getElementById('terms-modal').classList.remove('hidden');
+            document.getElementById('terms-checkbox').checked = false;
+            document.getElementById('continue-btn').disabled = true;
+            document.body.style.overflow = 'hidden';
+        }
+
+        function toggleTermsCheckbox() {
+            const checked = document.getElementById('terms-checkbox').checked;
+            document.getElementById('continue-btn').disabled = !checked;
+        }
+
+        function closeTermsModal() {
+            document.getElementById('terms-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function acceptTermsAndContinue() {
+            if (!document.getElementById('terms-checkbox').checked) {
+                showToast('Você precisa aceitar os termos para continuar', 'error');
+                return;
+            }
+            closeTermsModal();
+            setTimeout(() => openBuyerModal(), 300);
+        }
+
+        function openBuyerModal() {
+            document.getElementById('buyer-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            document.getElementById('buyer-name').focus();
+        }
+
+        function closeBuyerModal() {
+            document.getElementById('buyer-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function backToTerms() {
+            closeBuyerModal();
+            setTimeout(() => openTermsModal(), 300);
+        }
+
+        document.getElementById('buyer-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const token = localStorage.getItem('fastproxy_token');
+            if (!token) {
+                showToast('Faça login para comprar', 'error');
+                setTimeout(() => window.location.href = '/portal.html', 1500);
+                return;
+            }
+            
+            const name = document.getElementById('buyer-name').value.trim();
+            const document_ = document.getElementById('buyer-document').value.trim();
+            const whatsapp = document.getElementById('buyer-whatsapp').value.trim();
+            const address = document.getElementById('buyer-address').value.trim();
+            
+            if (!name || !document_ || !whatsapp) {
+                showToast('Preencha todos os campos obrigatórios', 'error');
+                return;
+            }
+            
+            buyerInfo = { name, document: document_, whatsapp, address };
+            
+            showToast('Criando checkout...', 'info');
+            
+            try {
+                const response = await fetch(`${API_URL}/api/checkout/create-checkout-session`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        type: pendingPurchase.type,
+                        period: pendingPurchase.period,
+                        quantity: pendingPurchase.quantity,
+                        buyerName: name,
+                        buyerDocument: document_,
+                        buyerWhatsapp: whatsapp,
+                        buyerAddress: address,
+                        termsAccepted: true,
+                        country: pendingPurchase.country || null,
+                        countryName: pendingPurchase.countryName || null,
+                        couponCode: planosCouponCode || null
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.success && data.url) {
+                    showToast('Redirecionando para pagamento...', 'success');
+                    setTimeout(() => window.location.href = data.url, 1000);
+                } else {
+                    showToast(data.message || 'Erro ao criar checkout', 'error');
+                }
+            } catch (err) {
+                showToast('Erro ao processar compra', 'error');
+            }
+        });
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `fixed bottom-4 right-4 px-6 py-3 rounded-xl font-semibold ${type === 'error' ? 'bg-red-500 text-white' : 'bg-accent text-black'} show z-50`;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+
+        // International Proxy functionality
+        let intlConfig = {
+            country: null,
+            countryName: '',
+            countryPrice: 0,
+            type: null,
+            typeName: '',
+            typePrice: 0,
+            period: '1m',
+            periodDiscount: 0,
+            quantity: 1
+        };
+
+        const INTL_TYPE_PRICES = {
+            'ipv4': { name: 'IPv4', price: 39.90 },
+            'isp': { name: 'ISP', price: 49.90 }
+        };
+
+        function openCountriesModal() {
+            document.getElementById('countries-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            
+            intlConfig = {
+                country: null,
+                countryName: '',
+                countryPrice: 0,
+                type: null,
+                typeName: '',
+                typePrice: 0,
+                period: '1m',
+                periodDiscount: 0,
+                quantity: 1
+            };
+            
+            document.getElementById('country-step-1').classList.remove('hidden');
+            document.getElementById('country-step-2').classList.add('hidden');
+            document.getElementById('country-step-3').classList.add('hidden');
+            document.getElementById('buy-intl-btn').disabled = true;
+            
+            document.querySelectorAll('.country-btn').forEach(btn => {
+                btn.classList.remove('border-accent', 'bg-accent/10');
+                btn.classList.add('border-white/20');
+            });
+        }
+
+        function closeCountriesModal() {
+            document.getElementById('countries-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function selectCountry(code, name, price) {
+            intlConfig.country = code;
+            intlConfig.countryName = name;
+            intlConfig.countryPrice = price;
+            
+            document.querySelectorAll('.country-btn').forEach(btn => {
+                btn.classList.remove('border-accent', 'bg-accent/10');
+                btn.classList.add('border-white/20');
+            });
+            
+            event.currentTarget.classList.remove('border-white/20');
+            event.currentTarget.classList.add('border-accent', 'bg-accent/10');
+            
+            document.getElementById('country-step-2').classList.remove('hidden');
+            document.getElementById('country-step-3').classList.add('hidden');
+            
+            document.querySelectorAll('.intl-type-btn').forEach(btn => {
+                btn.classList.remove('border-accent', 'bg-accent/10');
+                btn.classList.add('border-white/20');
+            });
+        }
+
+        function selectIntlType(type) {
+            intlConfig.type = type;
+            intlConfig.typeName = INTL_TYPE_PRICES[type].name;
+            intlConfig.typePrice = INTL_TYPE_PRICES[type].price;
+            
+            document.querySelectorAll('.intl-type-btn').forEach(btn => {
+                btn.classList.remove('border-accent', 'bg-accent/10');
+                btn.classList.add('border-white/20');
+            });
+            
+            event.currentTarget.classList.remove('border-white/20');
+            event.currentTarget.classList.add('border-accent', 'bg-accent/10');
+            
+            document.getElementById('country-step-3').classList.remove('hidden');
+            document.getElementById('buy-intl-btn').disabled = false;
+            
+            document.getElementById('intl-quantity').value = 1;
+            intlConfig.quantity = 1;
+            selectIntlPeriod('1m', 0);
+            updateIntlSummary();
+        }
+
+        function selectIntlPeriod(period, discount) {
+            intlConfig.period = period;
+            intlConfig.periodDiscount = discount;
+            
+            document.querySelectorAll('.intl-period-btn').forEach(btn => {
+                btn.classList.remove('border-accent', 'bg-accent/10', 'bg-accent/20');
+                btn.classList.add('border-white/20');
+            });
+            
+            document.getElementById(`period-${period}`).classList.remove('border-white/20');
+            document.getElementById(`period-${period}`).classList.add('border-accent', 'bg-accent/20');
+            
+            updateIntlPrice();
+        }
+
+        function changeIntlQty(delta) {
+            const input = document.getElementById('intl-quantity');
+            const newVal = Math.max(1, parseInt(input.value) + delta);
+            input.value = newVal;
+            intlConfig.quantity = newVal;
+            updateIntlPrice();
+        }
+
+        function updateIntlSummary() {
+            document.getElementById('intl-summary').textContent = 
+                `${intlConfig.countryName} • ${intlConfig.typeName}`;
+        }
+
+        function updateIntlPrice() {
+            intlConfig.quantity = parseInt(document.getElementById('intl-quantity').value) || 1;
+            
+            const basePrice = intlConfig.typePrice;
+            const qty = intlConfig.quantity;
+            const discount = intlConfig.periodDiscount;
+            
+            const subtotal = basePrice * qty;
+            const discountAmount = subtotal * discount;
+            const total = subtotal - discountAmount;
+            
+            document.getElementById('intl-price-per-proxy').textContent = `R$ ${basePrice.toFixed(2).replace('.', ',')}`;
+            document.getElementById('intl-discount').textContent = discount > 0 ? `-R$ ${discountAmount.toFixed(2).replace('.', ',')}` : 'R$ 0,00';
+            document.getElementById('intl-total').textContent = `R$ ${total.toFixed(2).replace('.', ',')}`;
+        }
+
+        function buyIntlProxy() {
+            if (!intlConfig.country || !intlConfig.type) {
+                showToast('Selecione país e tipo de proxy', 'error');
+                return;
+            }
+            
+            const token = localStorage.getItem('fastproxy_token');
+            if (!token) {
+                showToast('Faça login para comprar', 'error');
+                setTimeout(() => window.location.href = '/portal.html', 1500);
+                return;
+            }
+            
+            pendingPurchase = {
+                type: intlConfig.type,
+                period: intlConfig.period,
+                quantity: intlConfig.quantity,
+                country: intlConfig.country,
+                countryName: intlConfig.countryName
+            };
+            
+            closeCountriesModal();
+            openTermsModal();
+        }
+
+        // Rewards functionality
+        let currentPoints = 0;
+
+        function loadRewards() {
+            const token = localStorage.getItem('fastproxy_token');
+            if (!token) return;
+            
+            fetch('/api/rewards/balance', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success && data.points.available > 0) {
+                    currentPoints = data.points.available;
+                    document.getElementById('reward-points-display').textContent = currentPoints;
+                    document.getElementById('rewards-banner').classList.remove('hidden');
+                }
+            })
+            .catch(err => console.error('Load rewards error:', err));
+        }
+
+        function hideRewardsBanner() {
+            document.getElementById('rewards-banner').classList.add('hidden');
+        }
+
+        function openRewardsModal() {
+            document.getElementById('rewards-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            document.getElementById('coupon-generated').classList.add('hidden');
+            
+            const token = localStorage.getItem('fastproxy_token');
+            fetch('/api/rewards/balance', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    currentPoints = data.points.available;
+                    const pointsValue = (currentPoints * 0.10).toFixed(2);
+                    document.getElementById('modal-total-points').textContent = currentPoints;
+                    document.getElementById('modal-points-value').textContent = pointsValue.replace('.', ',');
+                }
+            });
+        }
+
+        function closeRewardsModal() {
+            document.getElementById('rewards-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function redeemPoints() {
+            const token = localStorage.getItem('fastproxy_token');
+            if (!token) {
+                showToast('Faça login primeiro', 'error');
+                return;
+            }
+            
+            const points = parseInt(document.getElementById('redeem-points').value);
+            
+            if (!points || points < 100) {
+                showToast('Mínimo de 100 pontos para resgate (R$ 10,00)', 'error');
+                return;
+            }
+            
+            if (points > currentPoints) {
+                showToast('Pontos insuficientes', 'error');
+                return;
+            }
+            
+            fetch('/api/rewards/redeem', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ points })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    showToast('Cupom gerado com sucesso!', 'success');
+                    document.getElementById('generated-coupon-code').textContent = data.coupon.code;
+                    document.getElementById('coupon-generated').classList.remove('hidden');
+                    document.getElementById('redeem-points').value = '';
+                    
+                    currentPoints -= points;
+                    document.getElementById('modal-total-points').textContent = currentPoints;
+                    document.getElementById('modal-points-value').textContent = (currentPoints * 0.10).toFixed(2).replace('.', ',');
+                    document.getElementById('reward-points-display').textContent = currentPoints;
+                } else {
+                    showToast(data.message || 'Erro ao gerar cupom', 'error');
+                }
+            })
+            .catch(err => {
+                showToast('Erro ao processar', 'error');
+            });
+        }
+
+        function copyCoupon() {
+            const code = document.getElementById('generated-coupon-code').textContent;
+            navigator.clipboard.writeText(code);
+            showToast('Cupom copiado!', 'success');
+        }
+
+        function checkAuth() {
+            const token = localStorage.getItem('fastproxy_token');
+            const authNav = document.getElementById('auth-nav');
+            
+            if (token) {
+                authNav.innerHTML = `
+                    <a href="/portal.html" class="px-4 py-2 rounded-xl bg-accent text-black font-semibold hover:bg-green-600 transition">
+                        <i class="fas fa-user mr-2"></i>Portal
+                    </a>
+                `;
+                loadRewards();
+            } else {
+                authNav.innerHTML = `
+                    <a href="/portal.html" class="px-4 py-2 rounded-xl border border-accent text-accent hover:bg-accent hover:text-black transition">
+                        Login
+                    </a>
+                    <a href="/portal.html" class="px-4 py-2 rounded-xl bg-accent text-black font-semibold hover:bg-green-600 transition">
+                        Cadastrar
+                    </a>
+                `;
+            }
+        }
+
+        checkAuth();
+        loadPlans();
+    </script>
+</body>
+</html>

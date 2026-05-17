@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark" id="html-root">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pagamento Confirmado — FastProxy</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✅</text></svg>">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: #09090b;
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        /* Ambient glow */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -20%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 600px;
+            height: 400px;
+            background: radial-gradient(ellipse, rgba(34,197,94,0.12) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .card {
+            position: relative;
+            z-index: 1;
+            background: rgba(24,24,27,0.95);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 24px;
+            padding: 48px 40px;
+            text-align: center;
+            max-width: 480px;
+            width: 100%;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.5);
+        }
+
+        .icon-circle {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 28px;
+        }
+
+        .icon-circle.green  { background: linear-gradient(135deg, #22c55e, #16a34a); box-shadow: 0 8px 24px rgba(34,197,94,0.35); }
+        .icon-circle.spin   { background: linear-gradient(135deg, #22c55e, #16a34a); box-shadow: 0 8px 24px rgba(34,197,94,0.25); }
+        .icon-circle.red    { background: linear-gradient(135deg, #ef4444, #dc2626); box-shadow: 0 8px 24px rgba(239,68,68,0.35); }
+        .icon-circle.yellow { background: linear-gradient(135deg, #f59e0b, #d97706); box-shadow: 0 8px 24px rgba(245,158,11,0.35); }
+
+        @keyframes scaleIn {
+            0%   { transform: scale(0) rotate(-20deg); opacity: 0; }
+            60%  { transform: scale(1.15); }
+            100% { transform: scale(1) rotate(0); opacity: 1; }
+        }
+
+        @keyframes spinAnim { to { transform: rotate(360deg); } }
+        .spin-icon { animation: spinAnim 1s linear infinite; }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-up { animation: fadeUp 0.4s ease both; }
+
+        .title {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 8px;
+            line-height: 1.2;
+        }
+
+        .subtitle {
+            color: rgba(255,255,255,0.55);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 32px;
+        }
+
+        .badge-paid {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(34,197,94,0.12);
+            border: 1px solid rgba(34,197,94,0.3);
+            color: #4ade80;
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 6px 14px;
+            border-radius: 999px;
+            margin-bottom: 24px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .input-wrap { text-align: left; margin-bottom: 14px; }
+        .input-wrap label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: rgba(255,255,255,0.5);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 6px;
+        }
+
+        .input-wrap input {
+            width: 100%;
+            padding: 14px 16px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            color: #fff;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .input-wrap input:focus { border-color: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,0.12); }
+        .input-wrap input[readonly] { opacity: 0.5; cursor: not-allowed; }
+
+        .btn-green {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: #fff;
+            font-weight: 700;
+            font-size: 1rem;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s;
+            box-shadow: 0 4px 16px rgba(34,197,94,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .btn-green:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(34,197,94,0.4); }
+        .btn-green:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+        .btn-whatsapp {
+            width: 100%;
+            padding: 14px;
+            background: #25D366;
+            color: #fff;
+            font-weight: 700;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 0.95rem;
+        }
+
+        .btn-text {
+            background: none;
+            border: none;
+            color: rgba(255,255,255,0.4);
+            font-size: 0.85rem;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .error-box {
+            background: rgba(239,68,68,0.1);
+            border: 1px solid rgba(239,68,68,0.3);
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-size: 0.85rem;
+            color: #fca5a5;
+            text-align: left;
+            margin-bottom: 14px;
+        }
+
+        .info-box {
+            background: rgba(59,130,246,0.08);
+            border: 1px solid rgba(59,130,246,0.2);
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-size: 0.83rem;
+            color: #93c5fd;
+            text-align: left;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.5);
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .info-row:last-child { border-bottom: none; }
+        .info-row strong { color: rgba(255,255,255,0.85); }
+
+        .session-id {
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.2);
+            font-family: monospace;
+            word-break: break-all;
+            margin-top: 20px;
+        }
+
+        /* Progress bar */
+        .progress-bar-wrap {
+            height: 4px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 2px;
+            overflow: hidden;
+            margin: 24px 0;
+        }
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #22c55e, #16a34a);
+            border-radius: 2px;
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+
+        .divider {
+            height: 1px;
+            background: rgba(255,255,255,0.07);
+            margin: 20px 0;
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <!-- STATE: Processing (initial) -->
+    <div id="state-processing" class="card">
+        <div class="icon-circle spin">
+            <svg class="w-10 h-10 text-white spin-icon" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+            </svg>
+        </div>
+        <h1 class="title">Verificando pagamento…</h1>
+        <p class="subtitle">Aguarde, estamos confirmando sua compra com segurança.</p>
+    </div>
+
+    <!-- STATE: Existing user — must login with password -->
+    <div id="state-existing-user" class="card fade-up hidden">
+        <div class="icon-circle green" style="animation: scaleIn 0.5s ease both">
+            <svg class="w-10 h-10 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+            </svg>
+        </div>
+
+        <div class="badge-paid">
+            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+            Pagamento Confirmado
+        </div>
+
+        <h1 class="title">Entre na sua conta</h1>
+        <p class="subtitle">
+            Pagamento aprovado! Como você já possui uma conta, confirme sua senha para acessar seus novos proxies.
+        </p>
+
+        <div class="info-box">
+            🔒 Por segurança, precisamos confirmar que é você antes de liberar o acesso.
+        </div>
+
+        <form id="existing-user-form" novalidate>
+            <div class="input-wrap">
+                <label>Email</label>
+                <input type="email" id="eu-email" readonly placeholder="seu@email.com">
+            </div>
+            <div class="input-wrap">
+                <label>Senha</label>
+                <input type="password" id="eu-password" placeholder="Sua senha de acesso" required autocomplete="current-password">
+            </div>
+
+            <div id="eu-error" class="error-box hidden"></div>
+
+            <button type="submit" class="btn-green" id="eu-btn">
+                <span id="eu-btn-text">Entrar e acessar proxies</span>
+                <svg id="eu-spinner" class="w-5 h-5 spin-icon hidden" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+                </svg>
+            </button>
+        </form>
+
+        <div class="divider"></div>
+
+        <p style="font-size:0.8rem; color:rgba(255,255,255,0.3); text-align:center;">
+            Esqueceu a senha? Entre em contato com o suporte.
+        </p>
+    </div>
+
+    <!-- STATE: New user — create password -->
+    <div id="state-new-user" class="card fade-up hidden">
+        <div class="icon-circle green" style="animation: scaleIn 0.5s ease both">
+            <svg class="w-10 h-10 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+            </svg>
+        </div>
+
+        <div class="badge-paid">
+            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+            Pagamento Confirmado
+        </div>
+
+        <h1 class="title">Crie sua conta 🎉</h1>
+        <p class="subtitle">
+            Defina uma senha para finalizar seu cadastro e acessar seus proxies.
+        </p>
+
+        <form id="new-user-form" novalidate>
+            <div class="input-wrap">
+                <label>Email</label>
+                <input type="email" id="nu-email" readonly placeholder="seu@email.com">
+            </div>
+            <div class="input-wrap">
+                <label>Criar senha</label>
+                <input type="password" id="nu-password" placeholder="Mínimo 6 caracteres" required minlength="6" autocomplete="new-password">
+            </div>
+            <div class="input-wrap">
+                <label>Confirmar senha</label>
+                <input type="password" id="nu-confirm" placeholder="Repita a senha" required minlength="6" autocomplete="new-password">
+            </div>
+
+            <div id="nu-error" class="error-box hidden"></div>
+
+            <button type="submit" class="btn-green" id="nu-btn">
+                <span id="nu-btn-text">Ativar minha conta</span>
+                <svg id="nu-spinner" class="w-5 h-5 spin-icon hidden" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+                </svg>
+            </button>
+        </form>
+    </div>
+
+    <!-- STATE: Redirecting -->
+    <div id="state-redirecting" class="card fade-up hidden">
+        <div class="icon-circle green" style="animation: scaleIn 0.5s ease both">
+            <svg class="w-10 h-10 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+            </svg>
+        </div>
+
+        <h1 class="title">Tudo Pronto!</h1>
+        <p class="subtitle">
+            Pagamento confirmado e seus proxies foram ativados.<br>
+            Redirecionando para o painel…
+        </p>
+
+        <div class="progress-bar-wrap">
+            <div class="progress-bar" id="redirect-progress"></div>
+        </div>
+
+        <div id="redirect-details" class="text-left" style="background: rgba(34,197,94,0.06); border: 1px solid rgba(34,197,94,0.2); border-radius: 12px; padding: 16px;"></div>
+    </div>
+
+    <!-- STATE: Error -->
+    <div id="state-error" class="card fade-up hidden">
+        <div class="icon-circle red" style="animation: scaleIn 0.5s ease both">
+            <svg class="w-10 h-10 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+        </div>
+
+        <h1 class="title" id="err-title">Algo deu errado</h1>
+        <p class="subtitle" id="err-msg">Não foi possível processar seu pedido.</p>
+
+        <a href="https://wa.me/5511999999999" target="_blank" class="btn-whatsapp">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+            Falar com Suporte
+        </a>
+
+        <button class="btn-text" onclick="window.location.href='/'">← Voltar para a home</button>
+
+        <div class="session-id" id="err-session"></div>
+    </div>
+
+    <script>
+        const params    = new URLSearchParams(window.location.search);
+        const sessionId = params.get('session_id');
+
+        // ── helpers ─────────────────────────────────────────────────────────
+        function show(id) {
+            ['state-processing','state-existing-user','state-new-user','state-redirecting','state-error']
+                .forEach(s => document.getElementById(s).classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        function showError(title, msg) {
+            show('state-error');
+            document.getElementById('err-title').textContent   = title;
+            document.getElementById('err-msg').textContent     = msg;
+            document.getElementById('err-session').textContent = sessionId ? `Session: ${sessionId}` : '';
+        }
+
+        function saveAndRedirect(data, isNew) {
+            // Persist auth
+            localStorage.setItem('fastproxy_token', data.token);
+            localStorage.setItem('fastproxy_user',  JSON.stringify(data.user));
+            localStorage.setItem('fastproxy_subscription', JSON.stringify(data.subscription || null));
+            localStorage.setItem('fastproxy_proxies',      JSON.stringify(data.proxies || []));
+
+            // Clear pending purchase info
+            localStorage.removeItem('pendingAccountEmail');
+            localStorage.removeItem('pendingAccountPeriod');
+            localStorage.removeItem('pendingAccountProxies');
+            localStorage.removeItem('pendingAccountType');
+
+            show('state-redirecting');
+            fillRedirectDetails(data);
+            const dest = 'https://fastproxyoriginal.vercel.app/portal.html?welcome=' + (isNew ? 'new' : '1');
+            animateProgress(() => window.location.href = dest);
+        }
+
+        function fillRedirectDetails(data) {
+            const sub      = data.subscription || {};
+            const proxies  = data.proxies || [];
+            const period   = sub.period || 'mensal';
+            const qty      = sub.proxyCount || proxies.length || '?';
+            const email    = data.user?.email || '';
+
+            const PERIOD_NAMES = { '1m':'1 Mês', '6m':'6 Meses', '12m':'12 Meses', monthly:'Mensal', annual:'Anual' };
+
+            document.getElementById('redirect-details').innerHTML = `
+                <div class="info-row"><span>Email</span><strong>${email}</strong></div>
+                <div class="info-row"><span>Plano</span><strong>${PERIOD_NAMES[period] || period}</strong></div>
+                <div class="info-row"><span>Proxies</span><strong>${qty} proxy${qty !== 1 ? 's' : ''}</strong></div>
+                <div class="info-row"><span>Status</span><strong style="color:#22c55e">✓ Ativo</strong></div>
+            `;
+        }
+
+        function animateProgress(cb) {
+            const bar = document.getElementById('redirect-progress');
+            let pct = 0;
+            const iv = setInterval(() => {
+                pct += 2;
+                bar.style.width = pct + '%';
+                if (pct >= 100) { clearInterval(iv); cb(); }
+            }, 40); // ~2 seconds total
+        }
+
+        function setFormLoading(prefix, loading, loadingText, idleText) {
+            const btn     = document.getElementById(`${prefix}-btn`);
+            const btnText = document.getElementById(`${prefix}-btn-text`);
+            const spinner = document.getElementById(`${prefix}-spinner`);
+            btn.disabled = loading;
+            btnText.textContent = loading ? loadingText : idleText;
+            spinner.classList.toggle('hidden', !loading);
+        }
+
+        function showFormError(prefix, msg) {
+            const errDiv = document.getElementById(`${prefix}-error`);
+            errDiv.textContent = msg;
+            errDiv.classList.remove('hidden');
+        }
+
+        function hideFormError(prefix) {
+            document.getElementById(`${prefix}-error`).classList.add('hidden');
+        }
+
+        // ── core flow ────────────────────────────────────────────────────────
+        async function run() {
+            if (!sessionId) {
+                showError('Sessão inválida', 'Nenhum ID de sessão encontrado na URL. Entre em contato com o suporte.');
+                return;
+            }
+
+            try {
+                // 1 — Verify payment with Stripe
+                const vRes  = await fetch(`/api/stripe/verify/${sessionId}`);
+                const vData = await vRes.json();
+
+                if (!vData.success || vData.paymentStatus !== 'paid') {
+                    showError('Pagamento não confirmado', 'O Stripe ainda não confirmou o seu pagamento. Aguarde 1-2 minutos e recarregue a página.');
+                    return;
+                }
+
+                const email = (vData.customerEmail || localStorage.getItem('pendingAccountEmail') || '').toLowerCase().trim();
+
+                if (!email) {
+                    showError('Email não encontrado', 'Não foi possível identificar o email da compra. Entre em contato com o suporte.');
+                    return;
+                }
+
+                // 2 — Check if user already exists in the system
+                const checkRes  = await fetch(`/api/subscription/check-email/${encodeURIComponent(email)}`);
+                const checkData = await checkRes.json();
+
+                if (checkData.exists) {
+                    // ─── EXISTING USER: must prove identity with password ───────
+                    show('state-existing-user');
+                    document.getElementById('eu-email').value = email;
+                } else {
+                    // ─── NEW USER: create a password ────────────────────────────
+                    show('state-new-user');
+                    document.getElementById('nu-email').value = email;
+                }
+
+            } catch (err) {
+                console.error(err);
+                showError('Erro de conexão', 'Não foi possível conectar ao servidor. Verifique sua internet e tente novamente.');
+            }
+        }
+
+        // ── existing user login form ──────────────────────────────────────────
+        document.getElementById('existing-user-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const email    = document.getElementById('eu-email').value.trim();
+            const password = document.getElementById('eu-password').value;
+
+            hideFormError('eu');
+
+            if (!password) {
+                showFormError('eu', 'Digite sua senha para continuar.');
+                return;
+            }
+
+            setFormLoading('eu', true, 'Verificando…', 'Entrar e acessar proxies');
+
+            try {
+                // Step 1: Authenticate user with password
+                const loginRes  = await fetch('/api/subscription/login', {
+                    method:  'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body:    JSON.stringify({ email, password })
+                });
+                const loginData = await loginRes.json();
+
+                if (!loginData.success) {
+                    const msg = loginData.message || loginData.error || 'Senha incorreta. Tente novamente.';
+                    showFormError('eu', msg);
+                    setFormLoading('eu', false, '', 'Entrar e acessar proxies');
+                    return;
+                }
+
+                // Step 2: Process payment (attaches subscription/proxies to this verified user)
+                const pRes  = await fetch(`/api/stripe/process-payment/${sessionId}`, {
+                    method:  'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body:    JSON.stringify({ email })
+                });
+                const pData = await pRes.json();
+
+                if (pData.success) {
+                    // process-payment returns a fresh token — use it
+                    saveAndRedirect(pData, false);
+                    return;
+                }
+
+                // process-payment failed (e.g. session already processed or DB error)
+                // Fall back: use the login token we already have + redirect
+                if (loginData.token && loginData.user) {
+                    const fallbackData = {
+                        token:        loginData.token,
+                        user:         loginData.user,
+                        subscription: loginData.subscription || null,
+                        proxies:      loginData.proxies || []
+                    };
+                    saveAndRedirect(fallbackData, false);
+                    return;
+                }
+
+                showFormError('eu', pData.error || 'Erro ao processar pedido. Tente novamente ou fale com o suporte.');
+                setFormLoading('eu', false, '', 'Entrar e acessar proxies');
+
+            } catch (err) {
+                console.error(err);
+                showFormError('eu', 'Erro de conexão. Tente novamente.');
+                setFormLoading('eu', false, '', 'Entrar e acessar proxies');
+            }
+        });
+
+        // ── new user password form ──────────────────────────────────────────
+        document.getElementById('new-user-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const email    = document.getElementById('nu-email').value.trim();
+            const password = document.getElementById('nu-password').value;
+            const confirm  = document.getElementById('nu-confirm').value;
+
+            hideFormError('nu');
+
+            if (password !== confirm) {
+                showFormError('nu', 'As senhas não coincidem.');
+                return;
+            }
+            if (password.length < 6) {
+                showFormError('nu', 'A senha deve ter pelo menos 6 caracteres.');
+                return;
+            }
+
+            setFormLoading('nu', true, 'Criando conta…', 'Ativar minha conta');
+
+            try {
+                const res  = await fetch(`/api/stripe/process-payment/${sessionId}`, {
+                    method:  'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body:    JSON.stringify({ email, password })
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    saveAndRedirect(data, true);
+                } else {
+                    showFormError('nu', data.error || 'Erro ao criar conta. Tente novamente.');
+                    setFormLoading('nu', false, '', 'Ativar minha conta');
+                }
+            } catch (err) {
+                showFormError('nu', 'Erro de conexão. Tente novamente.');
+                setFormLoading('nu', false, '', 'Ativar minha conta');
+            }
+        });
+
+        // kick off
+        run();
+    </script>
+</body>
+</html>
